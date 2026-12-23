@@ -12,7 +12,8 @@ import { ContactButton } from "@/components/ContactButton";
 const cornerTiles = [
   {
     id: "top-left",
-    src: "/images/web_scada.png",
+    src: "/images/microgrid-twin.webp",
+    alt: "3D view of a university microgrid with live readings on each building",
     position: "top-[4%] left-[2%]",
     rotation: "-rotate-6",
     delay: 0.1,
@@ -20,7 +21,8 @@ const cornerTiles = [
   },
   {
     id: "bottom-left",
-    src: "/images/greenwing.jpg",
+    src: "/images/conveyor-count.webp",
+    alt: "Conveyor counting page with a count line across the belt, shown with sample data",
     position: "bottom-[8%] left-[2%] sm:left-[10%]",
     rotation: "rotate-3",
     delay: 0.25,
@@ -28,7 +30,8 @@ const cornerTiles = [
   },
   {
     id: "top-right",
-    src: "/images/web_lifesight.png",
+    src: "/images/nn-auto-car.webp",
+    alt: "Driving simulator with a car sensing the edges of a road map",
     position: "top-[4%] right-[2%] sm:right-[10%]",
     rotation: "rotate-6",
     delay: 0.15,
@@ -36,7 +39,8 @@ const cornerTiles = [
   },
   {
     id: "bottom-right",
-    src: "/images/hospital-queue.jpg",
+    src: "/images/vision-floor-map.webp",
+    alt: "Camera safety platform, shown with sample data",
     position: "bottom-[8%] right-[2%]",
     rotation: "-rotate-3",
     delay: 0.3,
@@ -66,7 +70,7 @@ export function About({
             <div className={`relative h-40 w-40 overflow-hidden rounded-2xl md:h-52 md:w-52 ${tile.rotation}`}>
               <Image
                 src={tile.src}
-                alt="Project showcase"
+                alt={tile.alt}
                 fill
                 // Decorative desktop-only tiles: without sizes they'd fetch
                 // ~viewport-width variants (even on phones, where the wrapper

@@ -3,14 +3,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { caseStudies, getCaseStudy } from "@/data/caseStudies";
-import { projects } from "@/data/projects";
+import { caseStudies, getCaseStudy, type CaseStudy } from "@/data/caseStudies";
+import { imageAlt, projects, type Project } from "@/data/projects";
 import { site } from "@/data/site";
 import {
   getRepoActivity,
   githubRepoFromLinks,
   type RepoActivity,
 } from "@/lib/github";
+import {
+  CONTENT_UPDATED,
+  PERSON_ID,
+  WEBSITE_ID,
+  clip,
+  jsonLdProps,
+} from "@/lib/seo";
 import { CommitMap } from "@/components/CommitMap";
 import { CaseStudyNav } from "@/components/CaseStudyNav";
 import { BrandIcon, hasBrandIcon } from "@/components/BrandIcon";
@@ -30,6 +37,11 @@ export function generateStaticParams() {
   return caseStudies.map(({ slug }) => ({ slug }));
 }
 
+/** The chapter figure that is also the cover picture: shown once, at the top. */
+const coverFigure = (study: CaseStudy, project?: Project) =>
+  study.approach.find((c) => c.figure && c.figure.src === project?.image)
+    ?.figure;
+
 export async function generateMetadata({
   params,
 }: {
@@ -39,9 +51,15 @@ export async function generateMetadata({
   const study = getCaseStudy(slug);
   if (!study) return {};
   const project = projects.find((p) => p.title === study.projectTitle);
+  const description = clip(study.headline);
+  /* Only state a size that is recorded; a wrong one is worse than none */
+  const figure = coverFigure(study, project);
+  const imageSize = figure
+    ? { width: figure.width, height: figure.height }
+    : project?.imageSize;
   return {
-    title: `${study.displayTitle} — Case Study`,
-    description: study.headline,
+    title: study.seoTitle,
+    description,
     alternates: { canonical: `/work/${slug}` },
     /* openGraph merges shallowly — the layout's url/siteName/locale would
        vanish unless restated here */
@@ -49,25 +67,19 @@ export async function generateMetadata({
       type: "article",
       url: `/work/${slug}`,
       siteName: site.name,
-      locale: "en_US",
-      title: `${study.displayTitle} — Case Study — ${site.name}`,
-      description: study.headline,
-      authors: [site.name],
+      locale: "en_GB",
+      title: study.seoTitle,
+      description,
+      authors: [site.url],
+      modifiedTime: CONTENT_UPDATED,
       images: project
-        ? [
-            {
-              url: project.image,
-              width: 1600,
-              height: 880,
-              alt: `Screenshot of ${project.title}`,
-            },
-          ]
+        ? [{ url: project.image, alt: figure?.alt ?? imageAlt(project), ...imageSize }]
         : undefined,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${study.displayTitle} — Case Study`,
-      description: study.headline,
+      title: study.seoTitle,
+      description,
     },
   };
 }
@@ -83,6 +95,7 @@ export default async function CaseStudyPage({
 
   const project = projects.find((p) => p.title === study.projectTitle);
   if (!project) notFound();
+  const cover = coverFigure(study, project);
 
   const repo = githubRepoFromLinks(project.links);
   const activity: RepoActivity | null = repo ? await getRepoActivity(repo) : null;
@@ -92,6 +105,7 @@ export default async function CaseStudyPage({
 
   /* Private/internal projects have no repo activity or links to show */
   const hasStatus = !!activity || project.links.length > 0;
+  const statusTitle = activity ? "Where it stands" : "Links";
 
   const navItems = [
     { id: "context", label: "Context" },
@@ -99,49 +113,57 @@ export default async function CaseStudyPage({
       id: `chapter-${i + 1}`,
       label: chapter.title.split(/[—:,]/)[0].trim(),
     })),
+    ...(study.decisions ? [{ id: "decisions", label: "Decisions" }] : []),
     { id: "stack", label: "Stack" },
     ...(study.roadmap ? [{ id: "roadmap", label: "Roadmap" }] : []),
-    ...(hasStatus ? [{ id: "outcomes", label: "Outcomes" }] : []),
+    ...(hasStatus ? [{ id: "outcomes", label: statusTitle }] : []),
   ];
 
-  // Rich-results eligibility: breadcrumb + article nodes per case study
-  const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: site.url },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: study.displayTitle,
-          item: `${site.url}/work/${slug}`,
+  const url = `${site.url}/work/${slug}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+          { "@type": "ListItem", position: 2, name: study.displayTitle, item: url },
+        ],
+      },
+      {
+        "@type": "TechArticle",
+        "@id": `${url}#article`,
+        headline: study.seoTitle,
+        description: study.headline,
+        image: `${site.url}${project.image}`,
+        url,
+        mainEntityOfPage: url,
+        isPartOf: { "@id": WEBSITE_ID },
+        inLanguage: "en-GB",
+        about: {
+          "@type": "CreativeWork",
+          name: study.projectTitle,
+          description: project.tagline,
+          // The repo's dates belong to the project, not to this article
+          ...(activity?.startDate ? { dateCreated: activity.startDate } : {}),
+          ...(activity?.lastPush ? { dateModified: activity.lastPush } : {}),
         },
-      ],
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      headline: study.displayTitle,
-      description: study.headline,
-      image: `${site.url}${project.image}`,
-      url: `${site.url}/work/${slug}`,
-      mainEntityOfPage: `${site.url}/work/${slug}`,
-      author: { "@type": "Person", name: site.name, url: site.url },
-      // Real project dates from the repo's commit history, when available
-      ...(activity?.startDate ? { datePublished: activity.startDate } : {}),
-      ...(activity?.lastPush ? { dateModified: activity.lastPush } : {}),
-    },
-  ];
+        keywords: project.tech.join(", "),
+        dateModified: CONTENT_UPDATED,
+        // Name and url repeated: the full Person node is on the home page
+        author: {
+          "@type": "Person",
+          "@id": PERSON_ID,
+          name: site.name,
+          url: site.url,
+        },
+      },
+    ],
+  };
 
   return (
     <article className="mx-auto w-[min(72rem,calc(100%-2.5rem))] pb-24 pt-28 sm:pt-32">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      <script {...jsonLdProps(jsonLd)} />
       {/* ── Masthead ─────────────────────────────────────────── */}
       <header>
         <Link
@@ -152,9 +174,8 @@ export default async function CaseStudyPage({
           All work
         </Link>
 
-        <p className="label mt-8 uppercase tracking-widest text-muted">
-          Case study · {String(index + 1).padStart(2, "0")} /{" "}
-          {String(caseStudies.length).padStart(2, "0")}
+        <p className="mt-8 text-sm font-medium text-muted">
+          {project.status ? `Status: ${project.status}` : "Case study"}
         </p>
         <h1 className="hero-heading mt-3 font-display text-[clamp(2.6rem,7vw,5.5rem)] font-black uppercase leading-[0.95] tracking-tight">
           {study.displayTitle}
@@ -183,17 +204,22 @@ export default async function CaseStudyPage({
       </header>
 
       {/* ── Hero screenshot ──────────────────────────────────── */}
-      <div className="relative mt-10 overflow-hidden rounded-[1.6rem] ring-1 ring-[var(--line)] sm:mt-14">
+      <figure className="mt-10 sm:mt-14">
         <Image
           src={project.image}
-          alt={`Screenshot of ${project.title}`}
-          width={1600}
-          height={900}
+          alt={cover?.alt ?? imageAlt(project)}
+          width={cover?.width ?? project.imageSize?.width ?? 1600}
+          height={cover?.height ?? project.imageSize?.height ?? 900}
           priority
           sizes="(max-width: 1152px) 100vw, 1152px"
-          className="h-auto w-full object-cover"
+          className="h-auto w-full rounded-[1.6rem] ring-1 ring-[var(--line)]"
         />
-      </div>
+        {cover && (
+          <figcaption className="mt-3 text-sm leading-relaxed text-muted">
+            {cover.caption}
+          </figcaption>
+        )}
+      </figure>
 
       {/* ── Body: chapter rail + prose ───────────────────────── */}
       <div className="mt-12 grid gap-10 sm:mt-16 lg:grid-cols-[13rem_1fr] lg:gap-16">
@@ -227,8 +253,43 @@ export default async function CaseStudyPage({
               <p className="mt-4 text-pretty leading-relaxed text-muted">
                 {chapter.body}
               </p>
+              {chapter.figure && chapter.figure !== cover && (
+                <figure className="mt-6">
+                  <Image
+                    src={chapter.figure.src}
+                    alt={chapter.figure.alt}
+                    width={chapter.figure.width}
+                    height={chapter.figure.height}
+                    sizes="(max-width: 1024px) 100vw, 768px"
+                    className="h-auto w-full rounded-2xl ring-1 ring-[var(--line)]"
+                  />
+                  <figcaption className="mt-3 text-sm leading-relaxed text-muted">
+                    {chapter.figure.caption}
+                  </figcaption>
+                </figure>
+              )}
             </section>
           ))}
+
+          {study.decisions && (
+            <section id="decisions" className="mt-14 scroll-mt-28">
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">
+                Decisions that mattered
+              </h2>
+              <dl className="mt-5 divide-y divide-line border-y border-line">
+                {study.decisions.map((decision) => (
+                  <div key={decision.choice} className="py-5">
+                    <dt className="text-pretty font-semibold leading-snug">
+                      {decision.choice}
+                    </dt>
+                    <dd className="mt-2 text-pretty leading-relaxed text-muted">
+                      {decision.reason}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
 
           <section id="stack" className="mt-14 scroll-mt-28">
             <h2 className="font-display text-2xl font-bold sm:text-3xl">
@@ -287,7 +348,7 @@ export default async function CaseStudyPage({
           {hasStatus && (
           <section id="outcomes" className="mt-14 scroll-mt-28">
             <h2 className="font-display text-2xl font-bold sm:text-3xl">
-              Where it stands
+              {statusTitle}
             </h2>
 
             <div className="glass glass-lens bevel mt-5 rounded-2xl p-5 sm:p-7">
@@ -334,7 +395,7 @@ export default async function CaseStudyPage({
                         />
                         {isActive(activity.lastPush)
                           ? "In active development"
-                          : "Stable · maintained"}
+                          : "No recent changes"}
                       </dd>
                     </div>
                   </dl>

@@ -7,11 +7,10 @@ export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="px-5 py-8 sm:px-8 md:px-10">
-      {/* Availability + colophon — the page should close with the same
-          intent it opens, not trail off into a bare copyright row */}
+      {/* Email + colophon: close with a way to get in touch */}
       <div className="mx-auto mb-6 flex w-full max-w-6xl flex-col items-center justify-between gap-3 border-b border-line pb-6 text-center sm:flex-row sm:text-left">
         <p className="text-sm text-muted">
-          Open to interesting problems —{" "}
+          Write to me at{" "}
           <a
             href={`mailto:${site.email}`}
             className="font-semibold text-foreground underline-offset-4 hover:underline"
@@ -19,8 +18,8 @@ export function Footer() {
             {site.email}
           </a>
         </p>
-        <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-          Designed &amp; built by hand · Next.js + WebGL
+        <p className="text-sm text-muted">
+          Built with Next.js and WebGL, by AI coding agents under my direction
         </p>
       </div>
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-6 text-center sm:flex-row sm:text-left md:gap-8">

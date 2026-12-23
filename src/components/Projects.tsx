@@ -45,8 +45,10 @@ function isCompactTile(i: number) {
   return BENTO[i % BENTO.length].includes("col-span-1");
 }
 
-/** Cards shown on phones before the "Show all" expander. */
-const MOBILE_LIMIT = 3;
+/** Cards shown before the "Show all" button: phones, then sm and up.
+    12 cards fill four complete rows of the bento pattern on desktop. */
+const MOBILE_LIMIT = 5;
+const DESKTOP_LIMIT = 12;
 
 export function Projects({
   activity,
@@ -103,7 +105,7 @@ export function Projects({
       </Reveal>
 
       {/* Keyed by filter: the grid re-enters with a staggered rise on change */}
-      <p className="sr-only" aria-live="polite">Showing {visible.length} projects</p>
+      <p className="sr-only" aria-live="polite">{visible.length} projects match this filter</p>
       <motion.ul
         id="projects-grid"
         key={filter}
@@ -119,7 +121,7 @@ export function Projects({
         whileInView="visible"
         viewport={{ once: true, margin: "-60px" }}
         className="grid grid-flow-row-dense grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
-        aria-label={`${visible.length} projects shown`}
+        aria-label="Projects"
       >
         {visible.map((project, i) => (
           <motion.li
@@ -128,8 +130,9 @@ export function Projects({
             className={cn(
               "min-w-0",
               tileClass(i),
-              // Phones start collapsed; sm+ always shows everything
-              !expanded && i >= MOBILE_LIMIT && "hidden sm:block",
+              !expanded &&
+                i >= MOBILE_LIMIT &&
+                (i >= DESKTOP_LIMIT ? "hidden" : "hidden sm:block"),
             )}
           >
             <ProjectCard
@@ -142,12 +145,22 @@ export function Projects({
       </motion.ul>
 
       {visible.length > MOBILE_LIMIT && (
-        <div className="mt-6 flex justify-center sm:hidden">
+        <div
+          className={cn(
+            "mt-6 flex justify-center sm:mt-8",
+            visible.length <= DESKTOP_LIMIT && "sm:hidden",
+          )}
+        >
           <button
             type="button"
             aria-expanded={expanded}
             aria-controls="projects-grid"
-            onClick={() => setExpanded((v) => !v)}
+            onClick={() => {
+              setExpanded(!expanded);
+              // Collapsing removes most of the page above the button
+              if (expanded)
+                document.getElementById("projects")?.scrollIntoView();
+            }}
             className="glass glass-lens rounded-full px-5 py-2.5 text-sm font-semibold text-foreground transition-[color,transform] active:scale-95"
           >
             {expanded ? "Show less" : `Show all ${visible.length} projects`}

@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Star } from "lucide-react";
-import type { Project } from "@/data/projects";
+import { imageAlt, type Project } from "@/data/projects";
 import { caseStudySlugFor } from "@/data/caseStudies";
 import type { RepoActivity } from "@/lib/github";
 import { SocialIcon } from "./SocialIcon";
@@ -62,6 +62,7 @@ export function ProjectCard({
 
   const primaryLink = project.links[0];
   const studySlug = caseStudySlugFor(project.title);
+  const isDiagram = project.image.includes("/diagram-");
 
   return (
     <motion.div
@@ -108,20 +109,38 @@ export function ProjectCard({
         >
           <Image
             src={project.image}
-            alt={`Screenshot of ${project.title}`}
+            alt={imageAlt(project)}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+            className={cn(
+              "object-cover transition-transform duration-700 ease-out",
+              "group-hover:scale-[1.05]",
+              // Diagrams carry a title along the top: crop it, the badge sits
+              // there. Wide cards crop it by themselves, narrow ones need zoom.
+              isDiagram ? "origin-bottom object-bottom" : "object-top",
+              isDiagram &&
+                compact &&
+                "sm:scale-[1.28] sm:group-hover:scale-[1.33]",
+            )}
           />
           {/* Soft foot-fade only — keeps the shot legible, blends into the card */}
           <div
             aria-hidden="true"
             className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background/60 to-transparent"
           />
-          {project.featured && (
+          {/* The crop can leave half a diagram title behind the badge: hide it */}
+          {isDiagram && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0C0C0C] from-55% to-transparent"
+            />
+          )}
+          {(project.status || project.featured) && (
             <span className="absolute left-3 top-3 z-[4] inline-flex items-center gap-1.5 rounded-full bg-spark-soft px-2.5 py-1 text-xs font-semibold text-spark backdrop-blur-md">
-              <Star size={12} aria-hidden="true" className="fill-current" />
-              Featured
+              {!project.status && (
+                <Star size={12} aria-hidden="true" className="fill-current" />
+              )}
+              {project.status ?? "Featured"}
             </span>
           )}
         </div>

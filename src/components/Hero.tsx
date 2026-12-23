@@ -63,7 +63,7 @@ function RoleRotator() {
       keeping the hero SSR-visible. ─────────────────────────────── */
 const NAME = {
   en: ["DEEGHAYU", "ADHIKARI"],
-  si: ["දිඝායු", "අධිකාරි"],
+  si: ["දීඝායු", "අධිකාරි"],
 } as const;
 
 const NAME_TILT = 7; // deg — subtle 3D lean toward the pointer
@@ -249,14 +249,20 @@ export function Hero() {
       <div className="flex items-end justify-between gap-6 px-6 pb-8 md:px-10 md:pb-10">
         <FadeIn afterPreload delay={0.15}>
           <p className="max-w-[230px] text-[clamp(0.8rem,1.1vw,1.05rem)] font-light leading-relaxed text-muted sm:max-w-[320px] md:max-w-[380px]">
-            Software architect + electronic engineer designing{" "}
-            <span className="font-medium text-foreground">AI-driven platforms</span>,{" "}
-            <span className="font-medium text-foreground">IoT systems</span>, and{" "}
-            <span className="font-medium text-foreground">premium web products</span>.
+            I lead teams that connect{" "}
+            <span className="font-medium text-foreground">
+              factory and power-plant equipment
+            </span>{" "}
+            (controllers, meters, cameras) to{" "}
+            <span className="font-medium text-foreground">AI</span> and to{" "}
+            <span className="font-medium text-foreground">screens people can trust</span>.
           </p>
         </FadeIn>
 
-        <FadeIn afterPreload delay={0.25}>
+        <FadeIn afterPreload delay={0.25} className="flex flex-col items-end gap-4">
+          <p className="hidden max-w-[260px] text-right text-sm font-light leading-relaxed text-muted sm:block">
+            {site.availability}
+          </p>
           <Magnetic>
             <ContactButton />
           </Magnetic>

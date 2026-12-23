@@ -11,7 +11,7 @@ interface ContactButtonProps {
 
 /**
  * ContactButton — styled CTA pill with gradient background.
- * Responsive label: full text from sm up, "Contact" on small phones, and a
+ * Responsive label: "Contact Me" shortens to "Contact" on small phones, and a
  * round WhatsApp chat button on the very narrowest screens (≤340px).
  */
 export function ContactButton({
@@ -26,8 +26,13 @@ export function ContactButton({
         whileHover={{ scale: 1.05 }}
         transition={{ type: "spring", stiffness: 400, damping: 30 }}
       >
-        <span className="hidden sm:inline">{label}</span>
-        <span className="sm:hidden">Contact</span>
+        {label === "Contact Me" ? (
+          <span>
+            Contact<span className="hidden sm:inline"> Me</span>
+          </span>
+        ) : (
+          label
+        )}
       </motion.a>
 
       {/* ≤340px — icon-only chat button straight to WhatsApp */}

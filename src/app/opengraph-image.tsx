@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/data/site";
 
-export const alt = `${site.name} — Software + Electronic Engineer`;
+export const alt = `${site.name}, AI + industrial IoT tech lead in Sri Lanka`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -59,13 +59,11 @@ export default async function OpenGraphImage() {
             justifyContent: "space-between",
             alignItems: "center",
             fontSize: 24,
-            letterSpacing: 6,
-            textTransform: "uppercase",
             color: "#8B98A3",
           }}
         >
-          <div style={{ display: "flex" }}>Portfolio</div>
-          <div style={{ display: "flex" }}>deeghayu.netlify.app</div>
+          <div style={{ display: "flex" }}>Sri Lanka</div>
+          <div style={{ display: "flex" }}>{new URL(site.url).host}</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
@@ -111,15 +109,13 @@ export default async function OpenGraphImage() {
               display: "flex",
               fontSize: 34,
               fontWeight: 900,
-              textTransform: "uppercase",
-              letterSpacing: 1,
               color: "#D7E2EA",
             }}
           >
-            Software + Electronic Engineer
+            AI + industrial IoT tech lead
           </div>
           <div style={{ display: "flex", fontSize: 24, color: "#8B98A3" }}>
-            AI / ML · IoT · Web · SCADA
+            Microgrids, factories, camera AI
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Code2 } from "lucide-react";
 import { work, education, type TimelineEntry } from "@/data/experience";
 import { FadeIn } from "./FadeIn";
 import { ParallaxDrift } from "./ParallaxDrift";
@@ -61,12 +62,12 @@ function EntryRow({
             className="h-full w-full object-contain p-1"
           />
         ) : (
-          <span className="h-2 w-2 rounded-full bg-foreground/60" />
+          <Code2 size={18} className="text-neutral-700" aria-hidden="true" />
         )}
       </span>
 
       <div className="pb-10 sm:pb-12">
-        <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted/70">
+        <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
           {number}
         </p>
         <h3

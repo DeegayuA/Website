@@ -24,7 +24,7 @@ const FORM_ENDPOINT = "https://formspree.io/f/xnqljrpj";
 type Status = "idle" | "sending" | "success" | "error";
 
 const inputClasses =
-  "w-full rounded-xl border border-[var(--line)] bg-foreground/[0.04] px-4 py-3 text-base font-light placeholder:text-muted/70 transition-[border-color,box-shadow] duration-200 focus:border-foreground focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--foreground)_12%,transparent)] focus:outline-none";
+  "w-full rounded-xl border border-[var(--line)] bg-foreground/[0.04] px-4 py-3 text-base font-light placeholder:text-muted transition-[border-color,box-shadow] duration-200 focus:border-foreground focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--foreground)_12%,transparent)] focus:outline-none";
 
 const labelClasses =
   "mb-1 block text-xs font-medium uppercase tracking-widest text-muted";
@@ -58,10 +58,13 @@ export function Contact() {
       <div className="px-5 py-16 sm:px-8 sm:py-20 md:px-10 md:py-24">
         {/* Heading — drifts against scroll like the other section titles */}
         <ParallaxDrift distance={34}>
-          <FadeIn as="h2" className="hero-heading mb-10 text-center font-black uppercase tracking-tight leading-none sm:mb-12 md:mb-14">
+          <FadeIn as="h2" className="hero-heading mb-5 text-center font-black uppercase tracking-tight leading-none">
             <span style={{ fontSize: "clamp(3rem, 12vw, 160px)" }} className="block">
               Let&apos;s Talk
             </span>
+          </FadeIn>
+          <FadeIn as="p" className="mb-10 text-center font-light text-muted sm:mb-12 sm:text-lg md:mb-14">
+            {site.availability}
           </FadeIn>
         </ParallaxDrift>
 
@@ -165,7 +168,7 @@ export function Contact() {
                     "Thanks! I'll get back to you soon."}
                   {status === "error" && (
                     <>
-                      Something went wrong — please{" "}
+                      Something went wrong. Please{" "}
                       <a
                         href={`mailto:${site.email}`}
                         className="underline transition-opacity duration-200 hover:opacity-70"

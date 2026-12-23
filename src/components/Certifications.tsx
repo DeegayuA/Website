@@ -1,6 +1,7 @@
 "use client";
 
 import { certifications, type Certification } from "@/data/certifications";
+import { competitions, publications, scholarUrl } from "@/data/recognition";
 import { FadeIn } from "./FadeIn";
 import { BrandIcon } from "./BrandIcon";
 import { ParallaxDrift } from "./ParallaxDrift";
@@ -45,7 +46,7 @@ export function Certifications() {
             Certifications
           </h2>
           <p className="label mb-10 text-center text-muted sm:mb-12 md:mb-14">
-            {certifications.length} credentials · {groups.map((g) => shortIssuer(g.issuer)).join(" / ")}
+            {certifications.length} credentials from {groups.map((g) => shortIssuer(g.issuer)).join(", ")}
           </p>
         </ParallaxDrift>
       </FadeIn>
@@ -93,6 +94,49 @@ export function Certifications() {
             </div>
           </FadeIn>
         ))}
+      </div>
+
+      {/* Competitions and publications: plain hairline lists, quieter than the
+          credential cards above */}
+      <div className="mx-auto mt-14 grid max-w-6xl gap-12 sm:mt-16 lg:grid-cols-[2fr_3fr] lg:gap-16">
+        <FadeIn>
+          <h3 className="font-display text-xl font-bold sm:text-2xl">Competitions</h3>
+          <ul className="mt-4 divide-y divide-[var(--line)] border-t border-[var(--line)]">
+            {competitions.map((c) => (
+              <li key={c.event} className="py-4">
+                <p className="font-medium leading-snug">
+                  {c.result}, {c.event}
+                </p>
+                <p className="mt-1 text-sm font-light leading-relaxed text-muted">
+                  {c.organiser}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </FadeIn>
+        <FadeIn delay={0.08}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h3 className="font-display text-xl font-bold sm:text-2xl">Publications</h3>
+            <a
+              href={scholarUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-1 text-sm font-medium underline underline-offset-4 transition-opacity hover:opacity-70"
+            >
+              Google Scholar profile
+            </a>
+          </div>
+          <ul className="mt-4 divide-y divide-[var(--line)] border-t border-[var(--line)]">
+            {publications.map((p) => (
+              <li key={p.title} className="py-4">
+                <p className="font-medium leading-snug">{p.title}</p>
+                <p className="mt-1 text-sm font-light leading-relaxed text-muted">
+                  {p.venue}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </FadeIn>
       </div>
     </section>
   );

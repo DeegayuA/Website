@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/data/site";
+import { SITE_DESCRIPTION } from "@/lib/seo";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${site.name} — Portfolio`,
+    name: `${site.name}: portfolio`,
     short_name: site.name.split(" ")[0],
-    description: site.tagline,
+    description: SITE_DESCRIPTION,
     start_url: "/",
     display: "standalone",
     // Match the site's actual monochrome palette (viewport themeColor pair)

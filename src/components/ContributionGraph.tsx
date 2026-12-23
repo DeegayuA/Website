@@ -96,7 +96,7 @@ export function ContributionGraph({
           href={githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="See the contributions on GitHub"
+          aria-label={`@${githubUrl.split("/").pop()}: see the contributions on GitHub`}
           className="inline-flex items-center gap-2 rounded-full bg-slab px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-slab-fg transition-transform duration-300 ease-out hover:scale-[1.04] active:scale-95"
         >
           <SocialIcon name="github" size={14} />

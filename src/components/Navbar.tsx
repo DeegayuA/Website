@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { nav, site } from "@/data/site";
 import { ThemeToggle } from "./ThemeToggle";
@@ -13,6 +14,7 @@ import { usePreloadGate } from "@/lib/preload";
 const sectionIds = nav.map((item) => item.href.split("#")[1]);
 
 function useActiveSection() {
+  const pathname = usePathname();
   const [active, setActive] = useState(sectionIds[0]);
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -29,8 +31,11 @@ function useActiveSection() {
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, []);
-  return active;
+    // The layout keeps this mounted, so each new page needs its own observer
+  }, [pathname]);
+  // Walkthrough pages hold none of these sections; they belong to Projects
+  if (pathname.startsWith("/work/")) return "projects";
+  return pathname === "/" ? active : undefined;
 }
 
 export function Navbar() {
@@ -94,7 +99,11 @@ export function Navbar() {
             {nav.map((item) => {
               const isActive = active === item.href.split("#")[1];
               return (
-                <li key={item.href}>
+                <li
+                  key={item.href}
+                  /* Five links only fit on one line from lg up */
+                  className={cn(item.href === "/#how-i-work" && "hidden lg:block")}
+                >
                   <Link
                     href={item.href}
                     aria-current={isActive ? "location" : undefined}

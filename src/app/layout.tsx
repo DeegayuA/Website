@@ -9,6 +9,7 @@ import { CustomCursor } from "@/components/CustomCursor";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { AuroraBackground } from "@/components/AuroraBackground";
 import { site } from "@/data/site";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 import "./globals.css";
 
 const kanit = Kanit({
@@ -25,30 +26,13 @@ const notoSinhala = Noto_Sans_Sinhala({
   display: "swap",
 });
 
-/* Tab-width friendly: role phrase lives in the description/OG, not the tab */
-const TITLE = site.name;
-const description = `${site.name} — ${site.tagline} Based in ${site.location}.`;
-
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: TITLE,
+    default: SITE_TITLE,
     template: `%s — ${site.name}`,
   },
-  description,
-  keywords: [
-    "Deeghayu Adhikari",
-    "Software Architect",
-    "Software Engineer",
-    "Electronic Engineer",
-    "Sri Lanka",
-    "AI Engineer",
-    "Machine Learning Engineer",
-    "IoT Developer",
-    "Embedded Systems",
-    "Next.js Developer",
-    "React Developer",
-  ],
+  description: SITE_DESCRIPTION,
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
   // canonical lives on page-level metadata (src/app/page.tsx) — a global
@@ -57,9 +41,9 @@ export const metadata: Metadata = {
     type: "website",
     url: site.url,
     siteName: site.name,
-    title: TITLE,
-    description,
-    locale: "en_US",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    locale: "en_GB",
     // og:image comes from the file convention (src/app/opengraph-image.tsx),
     // which outranks anything listed here — keep this empty to avoid a stale double.
   },
