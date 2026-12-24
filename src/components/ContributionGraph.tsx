@@ -7,7 +7,8 @@ import { SocialIcon } from "./SocialIcon";
 
 /**
  * GitHub contribution calendar with a view for every year. Sundays and Sri
- * Lankan public holidays have a border, so work on these days is easy to see.
+ * Lankan public holidays have a border, and work on these days stands out
+ * (.day-sunday and .day-holiday in globals.css).
  */
 
 const DAY_MS = 86_400_000;
@@ -20,8 +21,6 @@ const LEVELS = [
   "bg-[#7621B0]/75",
   "bg-[#7621B0]",
 ];
-const SUNDAY = "outline outline-1 -outline-offset-1 outline-foreground/45";
-const HOLIDAY = "outline outline-2 -outline-offset-1 outline-warn";
 
 /* UTC everywhere: the dates are plain calendar days, not moments */
 const longDate = new Intl.DateTimeFormat("en-GB", {
@@ -142,12 +141,17 @@ export function ContributionGraph({
           <span className="ml-1">More</span>
         </span>
         <span className="flex items-center gap-2">
-          <span className={cn("h-3 w-3 rounded-[2px]", SUNDAY)} />
-          Sunday
+          <span data-active="" className="day-holiday h-3 w-3 rounded-[2px]" />
+          Active on a public holiday
         </span>
         <span className="flex items-center gap-2">
-          <span className={cn("h-3 w-3 rounded-[2px]", HOLIDAY)} />
-          Public holiday in Sri Lanka
+          <span data-active="" className={cn("day-sunday h-3 w-3 rounded-[2px]", LEVELS[3])} />
+          Active on a Sunday
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="day-holiday h-3 w-3 rounded-[2px]" />
+          <span className="day-sunday h-3 w-3 rounded-[2px]" />
+          Not active
         </span>
       </div>
 
@@ -224,10 +228,11 @@ function Weeks({
                   : `${plural(count, "contribution")} on ${longDate.format(date)}${holiday ? `, ${holiday}` : ""}`
               }
               style={i === 0 ? { gridRowStart: offset + 1 } : undefined}
+              data-active={count ? "" : undefined}
               className={cn(
                 "aspect-square rounded-[2px]",
                 count === null ? "opacity-40" : LEVELS[level(count)],
-                holiday ? HOLIDAY : date.getUTCDay() === 0 && SUNDAY,
+                holiday ? "day-holiday" : date.getUTCDay() === 0 && "day-sunday",
               )}
             />
           ))}

@@ -1315,6 +1315,25 @@ html.lenis {
   }
 }
 
+/* Sundays and public holidays in the GitHub calendar have a thin border. The
+   ones with work on them stand out: a strong border, and gold for holidays. */
+.day-sunday {
+  outline: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent);
+  outline-offset: -1px;
+}
+.day-sunday[data-active] {
+  outline: 2px solid var(--foreground);
+}
+.day-holiday {
+  outline: 1px solid var(--warn);
+  outline-offset: -1px;
+}
+.day-holiday[data-active] {
+  outline-width: 2px;
+  background: #F2BD42;
+  box-shadow: 0 0 10px 2px rgb(242 189 66 / 0.5);
+}
+
 /* Small label below a button while the pointer or the keyboard is on it */
 [data-tip] {
   position: relative;

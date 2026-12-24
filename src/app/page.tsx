@@ -204,7 +204,7 @@ export default async function Home() {
       <SkillsMarquee />
       <About contributions={combined} />
       <Projects activity={activity} />
-      <HowIWork />
+      <HowIWork recent={combined?.[0]} />
       <Experience />
       <Certifications />
       <Services />

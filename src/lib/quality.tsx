@@ -60,7 +60,7 @@ export function detectTier(): QualityTier {
 }
 
 const SLOW_FRAME_MS = 26; // average above this means the device cannot keep up
-const SAVING_FRAME_MS = 36; // up to this it may only save battery: 30 frames a second
+const SAVING_FRAME_MS = 40; // up to this it may only save battery: 30 frames a second
 const MEASURED_FRAMES = 40;
 const CLEAR_FRAMES = 15; // twice as slow as that is clear sooner
 

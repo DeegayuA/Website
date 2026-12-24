@@ -41,7 +41,7 @@ export function Certifications() {
         <ParallaxDrift distance={30}>
           <h2
             className="hero-heading font-black uppercase text-center mb-3"
-            style={{ fontSize: "clamp(2.4rem, 9vw, 120px)" }}
+            style={{ fontSize: "clamp(min(2.4rem, 10.9vw), 9vw, 120px)" }}
           >
             Certifications
           </h2>

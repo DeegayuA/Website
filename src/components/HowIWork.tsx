@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ContributionSpan } from "@/lib/github";
 import { FadeIn } from "./FadeIn";
 import { ParallaxDrift } from "./ParallaxDrift";
 import { ThemedImage } from "./ThemedImage";
@@ -90,7 +91,51 @@ const claims = [
   },
 ];
 
-export function HowIWork() {
+const DAY_MS = 86_400_000;
+const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** One square for every public holiday of the last 12 months, gold if there was work on GitHub */
+function Holidays({ recent }: { recent: ContributionSpan }) {
+  const first = Date.parse(recent.start);
+  const days = Object.entries(recent.holidays).map(([date, name]) => {
+    const time = Date.parse(date);
+    return { time, name, active: Boolean(recent.days[(time - first) / DAY_MS]) };
+  });
+  const sundays = recent.days.filter((n, i) => n && new Date(first + i * DAY_MS).getUTCDay() === 0).length;
+
+  return (
+    <div className="mt-14 sm:mt-16">
+      <div
+        aria-hidden="true"
+        // Two rows of the same length on phones and tablets
+        className="grid grid-cols-[repeat(var(--half),minmax(0,1.25rem))] gap-2 lg:flex"
+        style={{ "--half": Math.ceil(days.length / 2) } as React.CSSProperties}
+      >
+        {days.map(({ time, name, active }) => (
+          <span
+            key={time}
+            title={`${name}, ${longDate.format(time)}${active ? ": active" : ""}`}
+            data-active={active ? "" : undefined}
+            className="day-holiday aspect-square rounded-[5px] lg:w-5"
+          />
+        ))}
+      </div>
+      <p className="mt-6 max-w-3xl text-pretty text-xl font-light leading-relaxed sm:text-2xl">
+        I also like the work. In the last 12 months I was active on GitHub on{" "}
+        <strong className="whitespace-nowrap font-bold">
+          {days.filter((d) => d.active).length} of {days.length} public holidays
+        </strong>{" "}
+        in Sri Lanka and on{" "}
+        <strong className="whitespace-nowrap font-bold">{sundays} Sundays</strong>.
+      </p>
+      <Link href="/#github-calendar" className={`mt-2 ${linkClass}`}>
+        See the calendar
+      </Link>
+    </div>
+  );
+}
+
+export function HowIWork({ recent }: { recent?: ContributionSpan }) {
   return (
     <section
       id="how-i-work"
@@ -170,13 +215,7 @@ export function HowIWork() {
               ),
             }))}
           />
-          <p className="mt-10 max-w-2xl font-light leading-relaxed text-muted">
-            I also like the work. In 2026 I was active on GitHub on about half
-            of Sri Lanka&apos;s public holidays.{" "}
-            <Link href="/#github-calendar" className={`${linkClass} text-foreground`}>
-              See the calendar
-            </Link>
-          </p>
+          {recent && <Holidays recent={recent} />}
         </div>
       </div>
     </section>
