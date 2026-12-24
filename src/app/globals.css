@@ -194,7 +194,7 @@ html[data-intro] body::before {
     filter: drop-shadow(0 1px 0 var(--extrude)) drop-shadow(0 2px 0 var(--extrude))
       drop-shadow(0 10px 14px rgba(0, 0, 0, 0.22));
   }
-  [data-quality="low"] .hero-3d {
+  :is([data-quality="low"], [data-lite]) .hero-3d {
     filter: none;
   }
 
@@ -276,9 +276,9 @@ html[data-intro] body::before {
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
-  [data-quality="low"] .glass,
-  [data-quality="low"] .glass-lens,
-  [data-quality="low"] .glass-button {
+  :is([data-quality="low"], [data-lite]) .glass,
+  :is([data-quality="low"], [data-lite]) .glass-lens,
+  :is([data-quality="low"], [data-lite]) .glass-button {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -313,7 +313,7 @@ html[data-intro] body::before {
   .glint-host:hover .glint {
     opacity: 1;
   }
-  [data-quality="low"] .glint {
+  :is([data-quality="low"], [data-lite]) .glint {
     display: none;
   }
 
@@ -414,8 +414,8 @@ html[data-intro] body::before {
     );
   }
 
-  [data-quality="low"] .mesh-grid,
-  [data-quality="low"] .mesh-vignette {
+  :is([data-quality="low"], [data-lite]) .mesh-grid,
+  :is([data-quality="low"], [data-lite]) .mesh-vignette {
     display: none;
   }
 
@@ -436,8 +436,8 @@ html[data-intro] body::before {
     transition: opacity 0.5s ease;
     will-change: transform;
   }
-  [data-quality="low"] .mesh-blob,
-  [data-quality="low"] .spotlight {
+  :is([data-quality="low"], [data-lite]) .mesh-blob,
+  :is([data-quality="low"], [data-lite]) .spotlight {
     display: none;
   }
 
@@ -495,10 +495,10 @@ html.lenis {
    QualityProvider; JS layers (cursor, marquee) read the same tier.
    Low tier drops purely-decorative paint work.
    ────────────────────────────────────────────────────────────── */
-[data-quality="low"] .noise {
+:is([data-quality="low"], [data-lite]) .noise {
   display: none;
 }
-[data-quality="low"] .cta-pill {
+:is([data-quality="low"], [data-lite]) .cta-pill {
   box-shadow: none;
 }
 
@@ -662,30 +662,117 @@ html.lenis {
   font-size: clamp(0.7rem, 1.5vw, 1.5rem);
 }
 
+/* What moves on its own inside a drawing. --i is the place on the cable, so
+   neighbours are never in step. The pivot is the middle of the moving part. */
+:where(.season svg [class]) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: 3s ease-in-out calc(var(--i) * -0.7s - var(--n, 0s)) infinite alternate;
+}
+:where(.season svg [class]:nth-child(even)) {
+  --n: 1.3s;
+}
+/* Lights: lamps glow, bulbs go on and off, the lights on the elephants run */
 .season-glow {
-  animation: season-glow 3.2s ease-in-out infinite alternate;
+  animation-name: season-glow;
+  animation-duration: 2.6s;
+}
+.season-blink {
+  --n: 0s;
+  animation: season-blink 1.3s cubic-bezier(0.8, 0, 0.2, 1) calc(var(--i) * -0.65s) infinite alternate;
+}
+.season-lights {
+  animation: season-lights 0.9s steps(3) infinite;
 }
 .season-flame {
-  transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: season-flame 1.1s ease-in-out infinite alternate;
+  animation-name: season-flame;
+  animation-duration: 1.5s;
 }
+.season-twinkle {
+  animation-name: season-twinkle;
+  animation-duration: 1.9s;
+}
+/* Wind: tails swing, cloth waves, lanterns turn on their threads */
 .season-tail {
-  transform-box: fill-box;
   transform-origin: 50% 0;
-  animation: season-swing 3.4s ease-in-out infinite alternate-reverse;
+  animation-name: season-swing;
+  animation-direction: alternate-reverse;
 }
-/* In the rain every third drop lets go of the cable */
-[data-season="monsoon"] .season__thing:nth-child(3n + 2) {
+.season-wave {
+  transform-origin: 50% 0;
+  animation-name: season-wave;
+  animation-duration: 1.7s;
+}
+.season-turn {
+  animation-name: season-turn;
+  animation-duration: 4.5s;
+}
+.season-bloom {
+  transform-origin: 50% 100%;
+  animation-name: season-bloom;
+  animation-duration: 3.2s;
+}
+.season-spin {
+  animation: season-spin 40s linear infinite;
+}
+.season-drift {
+  animation-name: season-drift;
+  animation-duration: 16s;
+}
+/* New Year: rockets burst, the figures turn over one after the other */
+.season-burst {
+  animation: season-burst 3.6s ease-out calc(var(--i) * -1.1s) infinite;
+}
+.season-burst--top {
+  transform-origin: 50% 0;
+}
+.season-flip {
+  animation: season-flip 8s ease-in-out calc(var(--i) * 0.15s) infinite;
+}
+/* Thai Pongal: the milk boils over, the kolam is drawn */
+.season-boil {
+  transform-origin: 50% 100%;
+  animation-name: season-boil;
+  animation-duration: 0.8s;
+}
+.season-steam {
+  animation: season-steam 2.6s ease-out calc(var(--n, 0s) * -1) infinite;
+}
+.season-draw {
+  stroke-dasharray: 1;
+  animation: season-draw 14s ease-in-out infinite;
+}
+/* Avurudu: the koha calls twice, then rests */
+.season-bob {
+  transform-origin: 46% 62%;
+  animation: season-bob 5s ease-in-out infinite;
+}
+.season-call {
+  animation: season-call 5s ease-in-out infinite;
+}
+/* Esala: drummers beat, ears flap */
+.season-beat {
+  transform-origin: 50% 0;
+  animation-name: season-beat;
+  animation-duration: 0.36s;
+}
+.season-ear {
+  transform-origin: 15% 10%;
+  animation-name: season-ear;
+  animation-duration: 0.9s;
+}
+/* Rain drops grow on the cable and let go. On Maha Sivarathri a leaf falls now
+   and then. */
+[data-season="monsoon"] .season__thing {
   animation: season-fall 5s ease-in infinite;
 }
-[data-quality="low"] .season,
-[data-quality="low"] .season * {
-  animation: none !important;
+[data-season="sivarathri"] .season__thing:nth-child(even) {
+  animation: season-leaf 5s ease-in-out infinite;
 }
-/* Standing still, the procession is in the middle */
-[data-quality="low"] .season--walk .season__row {
-  margin-inline: auto;
+/* Very weak devices only move whole things */
+[data-quality="low"] .season svg * {
+  animation: none;
 }
 
 /* ──────────────────────────────────────────────────────────────
@@ -698,56 +785,106 @@ html.lenis {
 }
 
 @keyframes season-swing {
-  from {
-    transform: rotate(-3deg);
-  }
-  to {
-    transform: rotate(3deg);
-  }
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
 }
 @keyframes season-glow {
-  from {
-    opacity: 0.12;
-  }
-  to {
-    opacity: 0.32;
-  }
+  from { opacity: 0.2; }
+  to { opacity: 0.8; }
+}
+@keyframes season-blink {
+  from { opacity: 0.03; }
+  to { opacity: 0.8; }
+}
+@keyframes season-lights {
+  to { stroke-dashoffset: -4.5px; }
 }
 @keyframes season-flame {
-  from {
-    transform: scale(1, 0.92) rotate(-2deg);
-  }
-  to {
-    transform: scale(0.94, 1.06) rotate(2deg);
-  }
+  0% { transform: scale(1, 0.92) rotate(-2deg); }
+  35% { transform: scale(0.92, 1.08) rotate(3deg); }
+  65% { transform: scale(1.04, 0.95) skewX(-4deg); }
+  100% { transform: scale(0.94, 1.12) skewX(4deg); }
+}
+@keyframes season-twinkle {
+  to { transform: scale(0.72) rotate(45deg); }
+}
+@keyframes season-wave {
+  from { transform: skewX(-6deg); }
+  to { transform: skewX(6deg) scaleY(0.94); }
+}
+@keyframes season-turn {
+  to { transform: scaleX(0.55); }
+}
+@keyframes season-bloom {
+  from { transform: scale(0.9, 0.96); }
+  to { transform: scale(1.06, 1.02); }
+}
+@keyframes season-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes season-drift {
+  from { transform: translateX(-24px); }
+  to { transform: translateX(28px); }
+}
+@keyframes season-burst {
+  0% { transform: scale(0.1); opacity: 0; }
+  10% { opacity: 1; }
+  35%, 74% { transform: none; opacity: 1; }
+  92%, 100% { transform: scale(1.12); opacity: 0; }
+}
+@keyframes season-flip {
+  0%, 90%, 100% { transform: none; }
+  95% { transform: scaleY(0); }
+}
+@keyframes season-boil {
+  from { transform: scale(1, 0.94) rotate(-1.5deg); }
+  to { transform: scale(1.05, 1.1) rotate(1.5deg); }
+}
+@keyframes season-steam {
+  0% { transform: translateY(5px); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(-16px); opacity: 0; }
+}
+@keyframes season-draw {
+  0% { stroke-dashoffset: 1; }
+  45%, 92% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes season-bob {
+  0%, 52%, 68%, 84%, 100% { transform: none; }
+  60%, 76% { transform: rotate(-5deg); }
+}
+@keyframes season-call {
+  0%, 52%, 68%, 84%, 100% { opacity: 0; }
+  60%, 76% { opacity: 1; }
+}
+@keyframes season-beat {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(8deg); }
+}
+@keyframes season-ear {
+  to { transform: scaleX(0.72) skewY(6deg); }
 }
 @keyframes season-step {
-  from {
-    transform: rotate(-0.9deg);
-  }
-  to {
-    transform: rotate(0.9deg);
-  }
+  from { transform: rotate(-1.1deg); }
+  50% { transform: translateY(-1.5%); }
+  to { transform: rotate(1.1deg); }
 }
 @keyframes season-walk {
-  from {
-    transform: translateX(100vw);
-  }
-  to {
-    transform: translateX(-100%);
-  }
+  from { transform: translateX(100vw); }
+  to { transform: translateX(-100%); }
 }
 @keyframes season-fall {
-  0%,
-  55% {
-    transform: none;
-    opacity: 1;
-  }
-  85%,
-  100% {
-    transform: translateY(38svh);
-    opacity: 0;
-  }
+  0% { transform: scale(0); }
+  30%, 50% { transform: none; opacity: 1; }
+  88%, 100% { transform: translateY(38svh); opacity: 0; }
+}
+@keyframes season-leaf {
+  0% { transform: scale(0); }
+  12%, 52% { transform: none; opacity: 1; }
+  64% { transform: translate(-0.8em, 8svh) rotate(-28deg); }
+  76% { transform: translate(0.7em, 18svh) rotate(22deg); opacity: 1; }
+  90%, 100% { transform: translate(-0.5em, 30svh) rotate(-30deg); opacity: 0; }
 }
 
 @keyframes mesh-a {

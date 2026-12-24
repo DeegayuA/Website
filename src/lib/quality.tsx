@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { readSession, writeSession } from "./session";
 
 /**
  * Adaptive visual-quality tiers.
@@ -23,8 +22,11 @@ import { readSession, writeSession } from "./session";
  * The tier is also mirrored onto <html data-quality> so CSS can scale the
  * purely-decorative layers without React having to gate every element.
  *
- * The first tier is a guess from the device's data. The provider then measures
- * the real frame rate and goes down when the device cannot keep up.
+ * The tier is a guess from the device's data. The provider then measures the
+ * real frame rate. A slow page goes from "high" to "medium", and after that gets
+ * <html data-lite>, which only makes the paint cheaper (no blur, no soft fields).
+ * Measuring never goes down to "low": one busy moment must not take away the ink
+ * in the name or the festival movement for the rest of the visit.
  */
 export type QualityTier = "high" | "medium" | "low";
 
@@ -56,11 +58,7 @@ export function detectTier(): QualityTier {
 }
 
 const SLOW_FRAME_MS = 26; // average above this means the device cannot keep up
-const VERY_SLOW_FRAME_MS = 45; // above this, one tier down would still be too slow
 const MEASURED_FRAMES = 40;
-
-const CAP_KEY = "dw-quality-cap";
-const TIERS: QualityTier[] = ["low", "medium", "high"];
 
 const QualityContext = createContext<QualityTier>("low");
 
@@ -73,13 +71,12 @@ export function QualityProvider({ children }: { children: React.ReactNode }) {
   // mismatch); upgrade after mount once we can measure the device. Heavy
   // effects therefore enhance in progressively, never block first paint.
   const [tier, setTier] = useState<QualityTier>("low");
-  // The best tier this device has managed, once it has been measured
-  const cap = useRef<QualityTier | null>(null);
+  // "high" was measured and turned out to be too much
+  const slow = useRef(false);
 
   const update = useCallback(() => {
-    cap.current ??= readSession(CAP_KEY) as QualityTier | null;
-    const most = TIERS.indexOf(cap.current ?? "high");
-    const next = TIERS[Math.min(most, TIERS.indexOf(detectTier()))] ?? "low";
+    const found = detectTier();
+    const next = found === "high" && slow.current ? "medium" : found;
     setTier(next);
     document.documentElement.dataset.quality = next;
   }, []);
@@ -112,9 +109,13 @@ export function QualityProvider({ children }: { children: React.ReactNode }) {
       average += (Math.min(now - last, 100) - average) / Math.min(++measured, MEASURED_FRAMES);
       last = now;
       if (measured > MEASURED_FRAMES && average > SLOW_FRAME_MS) {
-        cap.current = tier === "high" && average < VERY_SLOW_FRAME_MS ? "medium" : "low";
-        writeSession(CAP_KEY, cap.current);
-        update();
+        if (tier === "high") {
+          slow.current = true;
+          update();
+        } else {
+          document.documentElement.dataset.lite = "";
+          window.removeEventListener("scroll", onScroll);
+        }
         return;
       }
       raf = now < until ? requestAnimationFrame(frame) : 0;

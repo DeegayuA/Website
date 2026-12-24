@@ -65,7 +65,8 @@ export function SeasonLine({ season }: { season: Season }) {
                   {
                     "--wide": depth(i, things.length),
                     "--phone": depth(phonePlace, phoneCount),
-                    animationDelay: `${-1.7 * i}s`,
+                    "--i": i,
+                    animationDelay: `${-2.9 * i}s`,
                     animationDuration: mode === "hang" ? `${5 + (i % 3)}s` : undefined,
                   } as CSSProperties
                 }

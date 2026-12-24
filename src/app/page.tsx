@@ -8,7 +8,7 @@ import { Certifications } from "@/components/Certifications";
 import { Services } from "@/components/Services";
 import { Contact } from "@/components/Contact";
 import { site, skills, socials } from "@/data/site";
-import { education } from "@/data/experience";
+import { education, work } from "@/data/experience";
 import { projects } from "@/data/projects";
 import { caseStudies } from "@/data/caseStudies";
 import { certifications } from "@/data/certifications";
@@ -80,7 +80,7 @@ function JsonLd() {
     image: `${site.url}/images/profile.webp`,
     email: `mailto:${site.email}`,
     telephone: site.phone,
-    jobTitle: site.roles[0],
+    jobTitle: work[0].title,
     description: SITE_DESCRIPTION,
     address: {
       "@type": "PostalAddress",
@@ -134,7 +134,7 @@ function JsonLd() {
     url: site.url,
     inLanguage: "en-GB",
     publisher: { "@id": PERSON_ID },
-    description: `Portfolio of ${site.name}, ${site.roles[0]} at Alta Vision PLC, Sri Lanka.`,
+    description: `Portfolio of ${site.name}, ${work[0].title} at Alta Vision PLC, Sri Lanka.`,
   };
   const profilePage = {
     "@type": "ProfilePage",
