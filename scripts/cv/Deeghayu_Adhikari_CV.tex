@@ -1,0 +1,193 @@
+% Source of public/cv/Deeghayu_Adhikari_CV.pdf
+%
+% Build from the repo root with Tectonic (brew install tectonic), then refresh the preview:
+%   tectonic -X compile scripts/cv/Deeghayu_Adhikari_CV.tex --outdir public/cv
+%   npm run render-cv
+% It also builds on Overleaf: upload this file and set the compiler to XeLaTeX.
+%
+% Two pages. Private clients appear by industry only. This PDF is public, so it
+% carries no signature and no names or contact details of other people.
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,left=17mm,right=17mm,top=14mm,bottom=12mm]{geometry}
+\usepackage[default,lf]{raleway}
+\usepackage{fontawesome5}
+\usepackage{accsupp}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Deeghayu Suwahas Adhikari: CV},
+  pdfauthor={Deeghayu Suwahas Adhikari},
+  pdfsubject={AI and industrial IoT, Sri Lanka},
+  pdfkeywords={AI, industrial IoT, SCADA, Siemens S7, MQTT, Modbus, OPC UA, computer vision, forecasting, optimisation, Next.js, Python}
+}
+
+\definecolor{accent}{HTML}{0F5E73}
+\definecolor{quiet}{HTML}{555F66}
+\definecolor{hair}{HTML}{C5CED3}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\raggedright
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\linespread{1.12}
+\setlist[itemize]{label={\color{accent}\rule[0.5ex]{1.8mm}{0.6pt}},leftmargin=4mm,labelsep=1.5mm,nosep,itemsep=0.7mm}
+
+% Everything hangs on two edges: dates and labels on the left one, text on the right one
+\newlength{\datew}\setlength{\datew}{33mm}
+\newlength{\textw}\setlength{\textw}{\dimexpr\textwidth-\datew\relax}
+
+% Icons are decoration: hide them from copy and paste and from CV-reading software
+\newcommand{\icon}[1]{\makebox[5.6mm][l]{\color{accent}\BeginAccSupp{method=escape,ActualText={}}#1\EndAccSupp{}}}
+
+% Section title, a hairline to the right margin and, if given, a note at its end
+\newcommand{\cvsection}[2][]{\par\vspace{3.9mm}%
+  {\bfseries\color{accent}#2}\hspace{3mm}{\color{hair}\leaders\hrule height 2.7pt depth -2.1pt\hfill}\kern0pt%
+  \ifx\relax#1\relax\else\hspace{3mm}{\footnotesize\color{quiet}#1}\fi\par\vspace{2mm}}
+
+% date, title, note on the right, text
+\newlength{\entrygap}\setlength{\entrygap}{1.7mm}
+\newcommand{\entry}[4]{\par
+  \begin{minipage}[t]{\datew}\raggedright\leavevmode{\small\color{quiet}#1}\end{minipage}%
+  \begin{minipage}[t]{\textw}\raggedright
+    {\bfseries #2}\hfill{\small\color{quiet}#3}\par\vspace{0.3mm}
+    #4\ifvmode\vspace{0.7mm}\else\strut\fi\end{minipage}\par\vspace{\entrygap}}
+
+% label on the left, text on the right
+\newcommand{\labelled}[2]{\par
+  \begin{minipage}[t]{\datew}\raggedright\leavevmode{\small\color{quiet}#1}\end{minipage}%
+  \begin{minipage}[t]{\textw}\raggedright\leavevmode #2\strut\end{minipage}\par\vspace{0.9mm}}
+
+\newcommand{\stack}[1]{\par\vspace{0.4mm}{\footnotesize\color{quiet}#1}}
+
+\begin{document}
+
+%---------------------------------------------------------------- Header
+{\fontsize{23}{26}\selectfont\bfseries Deeghayu Suwahas Adhikari}\par\vspace{1.8mm}
+{\large AI + Industrial IoT Engineer {\color{hair}|} {\color{quiet}R\&D at Alta Vision PLC}}\par\vspace{3.6mm}
+{\small
+\begin{minipage}[t]{0.35\textwidth}
+  \icon{\faEnvelope}\href{mailto:deeghayuadhikari01@gmail.com}{deeghayuadhikari01@gmail.com}\par\vspace{1.2mm}
+  \icon{\faPhone*}\href{tel:+94702207070}{+94 70 220 7070}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}
+  \icon{\faGlobe}\href{https://deeghayu.netlify.app}{deeghayu.netlify.app}\par\vspace{1.2mm}
+  \icon{\faMapMarker*}Kadawatha, Sri Lanka
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}
+  \icon{\faLinkedin}\href{https://www.linkedin.com/in/deeghayu/}{linkedin.com/in/deeghayu}\par\vspace{1.2mm}
+  \icon{\faGithub}\href{https://github.com/DeegayuA}{github.com/DeegayuA}
+\end{minipage}}\par\vspace{1mm}
+
+%---------------------------------------------------------------- Profile
+\cvsection{Profile}
+I build AI and IoT systems for factories, power plants and public institutions. I start with two questions: what does it cost each month, and what happens when it breaks? Software from three projects I led runs on site today: at a university microgrid, at truck loading bays and at a coconut exporter. Open to interesting conversations and selected freelance projects.\par
+
+%---------------------------------------------------------------- Experience
+\cvsection{Experience}
+
+\entry{03.2025 - now}{Research and Development Engineer}{Alta Vision PLC, Homagama}{%
+\begin{itemize}
+  \item Lead industrial IoT, camera AI, energy and web projects, and mentor interns.
+  \item Connected plant equipment to live screens over Siemens S7, MQTT and OPC UA.
+  \item Lead three live web platforms: solar sales, tenders and payments, staff attendance. I was main developer of the first two; the team wrote most of the third.
+\end{itemize}}
+
+\entry{09.2025 - 10.2026}{Visiting Lecturer}{Gampaha Wickramarachchi University of Indigenous Medicine}{%
+Taught web and mobile application development, and artificial intelligence.}
+
+\entry{07.2024 - 03.2025}{Graduate Teaching Assistant, Physics and Electronics}{University of Kelaniya}{%
+Ran electronics labs and taught circuit board design and microprocessor programming.}
+
+\entry{05.2024 - 03.2025}{Voluntary Research Assistant}{Electronics Design and Innovation Centre, University of Kelaniya}{%
+Helped with IoT and machine-learning research, some of it published at ICAPS 2024.}
+
+\entry{2021 - 2023}{Freelance Web Developer}{Remote}{%
+Built websites and web apps for clients, up to React and Next.js.}
+
+%---------------------------------------------------------------- Education
+\cvsection{Education}
+
+\entry{04.2025 - now}{Master of Data Science and AI}{Faculty of Engineering, University of Moratuwa}{%
+Current GPA: 3.95/4.0. All modules done, waiting for the final results.}
+
+\entry{08.2024 - 11.2025}{Master of Information Technology}{Faculty of Science, University of Kelaniya}{%
+GPA: 3.7/4.0. Graduated.}
+
+\entry{07.2021 - 04.2024}{BSc in Physical Science}{Faculty of Science, University of Kelaniya}{%
+Computer studies, electronics and physics. GPA: 3.31/4.0. Graduated.}
+
+%---------------------------------------------------------------- Skills
+\cvsection{Skills}
+
+\labelled{Industrial IoT}{SCADA, Siemens S7, Modbus TCP, OPC UA, MQTT, OCPP, RTSP cameras, ESP32, Arduino, Raspberry Pi, LoRa, PCB design}
+\labelled{AI and data}{Computer vision (YOLO, OpenCV, ONNX Runtime), forecasting (LightGBM), optimisation (HiGHS), genetic algorithms, PyTorch, TensorFlow, Scikit-learn, Pandas}
+\labelled{Software}{Python, TypeScript, JavaScript, C++, SQL, React, Next.js, Node.js, FastAPI, PostgreSQL, MySQL, InfluxDB, Firebase}
+\labelled{Servers and sites}{Linux, Docker, Git, CI/CD, AWS, networking, CCTV, remote access, Home Assistant}
+\labelled{Leadership}{Architecture, specifications, acceptance tests, directing AI coding agents, mentoring}
+
+%---------------------------------------------------------------- Certificates
+\cvsection{Certificates}
+
+\labelled{NVIDIA}{Fundamentals of Deep Learning; Fundamentals of Accelerated Data Science}
+\labelled{AWS Academy}{Generative AI Foundations; Data Engineering; Machine Learning for Natural Language Processing}
+\labelled{freeCodeCamp}{Machine Learning with Python; JavaScript Algorithms and Data Structures; Responsive Web Design}
+
+\newpage
+%---------------------------------------------------------------- Projects
+\setlength{\entrygap}{2.2mm}
+\vspace*{-6.5mm}
+\cvsection[Pictures and stories: \href{https://deeghayu.netlify.app/\#projects}{\color{accent}deeghayu.netlify.app}]{Selected projects}
+
+\entry{2025 - now}{Rajarata University Microgrid}{Tech lead, live since October 2026}{%
+Control-room software for solar, wind, battery, generator and grid, read from a Siemens PLC. Every 15 minutes an AI energy manager forecasts solar and demand for 48 hours and suggests the cheapest plan for the next six. It gives advice only.
+\stack{Siemens S7, MQTT, Next.js, Three.js, Python, FastAPI, HiGHS, InfluxDB, PostgreSQL}}
+
+\entry{2026 - now}{PPE and Camera Safety Platform}{Architect and tech lead, client acceptance pending}{%
+One server on site checks safety gear on a factory's CCTV, without a cloud service. The same platform carries 14 apps, coconut counting among them.
+\stack{Python, PyTorch, ONNX Runtime, Next.js, PostgreSQL, Redis, Docker}}
+
+\entry{2026 - now}{Coconut Counting on Live Conveyors}{Software tech lead, live since December 2026}{%
+Cameras count coconuts on moving belts and send the count to the operator's touchscreen. On two older recorded clips it counted 153 of 155 and 854 of 857. The detector came from an earlier project.
+\stack{Python, YOLOv8, ONNX Runtime, Kalman tracking, Modbus TCP, PostgreSQL}}
+
+\entry{2026 - now}{Fleet Flow: trucks and loading bays}{Tech lead and project manager, live}{%
+Cameras at ten bays show which truck is at which bay and which bay stands empty. I led the site work too: CCTV, network, server. Another team member develops the software.
+\stack{Next.js, NestJS, MySQL, Socket.IO, RTSP cameras}}
+
+\entry{2026 - now}{IESL Website, Mobile Apps and Member System}{Tech lead, in progress}{%
+New digital home for the Institution of Engineers Sri Lanka (more than 22,000 members), planned around one identity for each member. Only a website prototype runs today.}
+
+\entry{10.2026 - now}{Oversight Energy Platform}{Project lead, in progress}{%
+Energy management for homes, factories and utilities, built by the award-winning Syntax Genie team since 2022. I lead the project; the team writes the code.}
+
+\entry{2026}{NN-Auto-Car, master's capstone}{Individual project, completed}{%
+A small neural network learns to drive on a map of 231 km of real Sri Lankan roads. In simulation, my improved genetic algorithm averaged 1,051 m, up from 514 m and about level with a tuned rule-based driver (1,009 m). \href{https://auto-car-demo.netlify.app/}{\color{accent}auto-car-demo.netlify.app}}
+
+\entry{2026 - now}{Research: sharing power between car chargers}{Research lead, in progress}{%
+Aim: one low-cost MQTT meter tells simple OCPP chargers how much power is left.}
+
+\entry{2023 - now}{Other work}{}{%
+LogPup (internal team tool), energy meter dashboard for homes, CCTV and networks at more than ten sites, solar plant SCADA, LifeSight and GreenWing (team projects).}
+
+%---------------------------------------------------------------- Publications
+\cvsection{Publications}
+
+\labelled{SO-09, first author}{A Cost-effective and Adaptable Queue Management System to Increase Efficiency in Patient Queue Management}
+\labelled{MO-37, co-author}{Autonomous Quadcopter-based Intelligent Irrigation System for Enhancing Crop Care}
+\labelled{MP-14, co-author}{Wireless Pager System for Enhancing Emergency Communication in Hospital Environment}
+\labelled{}{\footnotesize\color{quiet}Abstracts, International Conference on Applied and Pure Sciences (ICAPS) 2024, University of Kelaniya}
+
+%---------------------------------------------------------------- Awards and more
+\cvsection{Awards and more}
+
+\labelled{2023, as a team}{Second Runner-Up, Sky of Icarus drone competition, IESL Young Members' Section}
+\labelled{2018, district level}{Merit, Open Day Robotic Competition, NERDC}
+\labelled{University clubs}{Vice President, Inventors Club; Electronics Lead, E-Waste Project; Main Event Coordinator, Steam - VidE}
+\labelled{Languages}{Sinhala (native), English (fluent), German (beginner)}
+\labelled{Free time}{Home servers, AI agents, ESP32 projects, robotics, film making, photography, chess}
+
+\end{document}
