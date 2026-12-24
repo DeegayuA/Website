@@ -3,11 +3,11 @@
 import { useRef } from "react";
 import {
   motion,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react";
 import { useLite, useQuality } from "@/lib/quality";
+import { useStill } from "@/lib/still";
 
 /**
  * Subtle scroll parallax — the wrapped block drifts a few px against scroll
@@ -24,7 +24,7 @@ export function ParallaxDrift({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const tier = useQuality();
   const lite = useLite();
   const { scrollYProgress } = useScroll({

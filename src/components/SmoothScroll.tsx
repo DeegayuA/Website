@@ -2,14 +2,17 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { useStill } from "@/lib/still";
 
 /**
  * Buttery inertial scrolling via Lenis, plus eased anchor navigation.
  * Disabled entirely under reduced motion (native scroll remains).
  */
 export function SmoothScroll() {
+  const still = useStill();
+
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (still) return;
 
     const lenis = new Lenis({ lerp: 0.115, smoothWheel: true, autoRaf: true });
 
@@ -50,7 +53,7 @@ export function SmoothScroll() {
       document.removeEventListener("click", onClick, true);
       lenis.destroy();
     };
-  }, []);
+  }, [still]);
 
   return null;
 }

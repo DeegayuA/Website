@@ -5,8 +5,8 @@ import {
   motion,
   useMotionValue,
   useSpring,
-  useReducedMotion,
 } from "motion/react";
+import { useStill } from "@/lib/still";
 
 /**
  * Subtle magnetic pull toward the cursor on hover.
@@ -22,7 +22,7 @@ export function Magnetic({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 200, damping: 18, mass: 0.4 });

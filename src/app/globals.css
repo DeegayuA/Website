@@ -577,6 +577,7 @@ html.lenis {
 }
 
 .season {
+  --sine: cubic-bezier(0.37, 0, 0.63, 1); /* how a pendulum moves */
   position: absolute;
   inset-inline: 0;
   pointer-events: none;
@@ -609,19 +610,36 @@ html.lenis {
   top: 0;
   height: var(--sag);
 }
-/* A standing thing on this cable, like the bird, moves up until its feet touch it */
-.season--hang .season__thing svg {
-  margin-top: var(--feet);
-}
 .season--hang .season__thing {
   margin-top: calc(var(--sag) * var(--phone));
-  transform-origin: top center;
-  animation: season-swing 6s ease-in-out infinite alternate;
 }
 @media (width >= 48rem) {
   .season--hang .season__thing {
     margin-top: calc(var(--sag) * var(--wide));
   }
+}
+
+/* The wind goes along the cable from left to right, so every thing follows its
+   neighbour. Long things (--h is the height in em) swing slower and less, and now
+   and then a gust comes. A standing thing on this cable, like the bird, moves up
+   until its feet touch it. */
+.season__body {
+  --half: calc(1.5s + var(--h) * 0.2s);
+  --swing: calc(5.5deg - var(--h) * 0.35deg);
+  --later: calc(var(--i) * 0.24s - 20s);
+  display: block;
+  position: relative;
+}
+.season__body > svg {
+  display: block;
+  position: relative;
+}
+.season--hang .season__body {
+  margin-top: var(--feet);
+  transform-origin: 50% calc(var(--feet) * -1);
+  animation:
+    season-swing var(--half) var(--sine) var(--later) infinite alternate,
+    season-gust 11s ease-in-out calc(var(--i) * 0.3s - 14s) infinite;
 }
 
 /* On a line above the name. The tallest thing fills the room below the menu. */
@@ -650,7 +668,7 @@ html.lenis {
 }
 .season--walk .season__thing {
   transform-origin: bottom center;
-  animation: season-step 1.6s ease-in-out infinite alternate;
+  animation: season-step 1.6s ease-in-out calc(var(--i) * -2.9s) infinite alternate;
 }
 
 /* One large thing behind the name */
@@ -667,21 +685,41 @@ html.lenis {
 :where(.season svg [class]) {
   transform-box: fill-box;
   transform-origin: center;
-  animation: 3s ease-in-out calc(var(--i) * -0.7s - var(--n, 0s)) infinite alternate;
+  animation: 3s ease-in-out calc(var(--i) * 0.4s - 20s - var(--n, 0s)) infinite alternate;
 }
 :where(.season svg [class]:nth-child(even)) {
   --n: 1.3s;
 }
-/* Lights: lamps glow, bulbs go on and off, the lights on the elephants run */
+/* Light. It fades out to nothing, so no edge is ever seen around a lamp. */
 .season-glow {
-  animation-name: season-glow;
-  animation-duration: 2.6s;
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, currentColor 60%, transparent),
+    color-mix(in srgb, currentColor 32%, transparent) 32%,
+    color-mix(in srgb, currentColor 9%, transparent) 66%,
+    transparent
+  );
+  animation: season-light 2.6s var(--sine) calc(var(--i) * 0.5s - 20s) infinite alternate;
 }
-.season-blink {
-  --n: 0s;
-  animation: season-blink 1.3s cubic-bezier(0.8, 0, 0.2, 1) calc(var(--i) * -0.65s) infinite alternate;
+/* Christmas bulbs: one soft wave of light runs along the cable. The glass keeps
+   its colour and its shape. */
+[data-season="christmas"] .season__thing:not(:first-child, :last-child) .season-glow {
+  --dark: 0.06;
 }
-/* One loop moves the lights by exactly one gap, otherwise they jump back */
+.season-hot {
+  --dark: 0.05;
+  animation: season-light 2.6s var(--sine) calc(var(--i) * 0.5s - 20s) infinite alternate;
+}
+.season-dim {
+  opacity: 0;
+  animation: season-dim 2.6s var(--sine) calc(var(--i) * 0.5s - 20s) infinite alternate;
+}
+/* The lights on the elephants run. One loop moves them by exactly one gap,
+   otherwise they jump back. */
 .season-lights > * {
   animation: season-lights 0.9s steps(3) infinite;
 }
@@ -693,29 +731,81 @@ html.lenis {
   animation-name: season-flame;
   animation-duration: 1.5s;
 }
-.season-twinkle {
-  animation-name: season-twinkle;
-  animation-duration: 1.9s;
-}
-/* Wind: tails swing, cloth waves, lanterns turn on their threads */
+/* Wind: tails follow a little later than the thing they hang on, cloth waves,
+   flowers sway, stars and lanterns turn on their threads */
 .season-tail {
   transform-origin: 50% 0;
-  animation-name: season-swing;
-  animation-direction: alternate-reverse;
+  animation: season-tail var(--half) var(--sine) calc(var(--later) + var(--half) * 0.4) infinite alternate;
 }
 .season-wave {
   transform-origin: 50% 0;
   animation-name: season-wave;
   animation-duration: 1.7s;
 }
-.season-turn {
-  animation-name: season-turn;
-  animation-duration: 4.5s;
+/* The national flag on its rope. A wave runs from the rope to the free end and
+   grows on its way (--a). Every strip leans with the wave, so the edge is one
+   smooth line. The first twelve parts are the cloth, the others are its folds. */
+.season-flag {
+  --wide: 6em;
+  width: var(--wide);
+  height: calc(var(--wide) / 2 + 1.1em);
 }
-.season-bloom {
-  transform-origin: 50% 100%;
-  animation-name: season-bloom;
-  animation-duration: 3.2s;
+@media (width >= 48rem) {
+  .season-flag {
+    --wide: clamp(5em, 46svh - 14rem, 10em); /* smaller where the name is close to the cable */
+  }
+}
+.season--hang .season-flag {
+  animation: none;
+}
+.season-flag::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -1.2px;
+  width: 1.2px;
+  background: currentColor;
+}
+.season-flag > i {
+  --strip: calc(var(--wide) / 12);
+  --a: calc((var(--n) + 0.5) / 12 * 0.26);
+  --wave: 1.1s;
+  --from: calc(var(--n) * 0.23s + var(--i) * 0.31s - 20s);
+  position: absolute;
+  top: 0.8em;
+  left: calc(var(--n) * var(--strip));
+  width: calc(var(--strip) + 1px); /* one pixel under the next strip, so no gap shows */
+  height: calc(var(--wide) / 2);
+  background: url("/images/festival/flag-of-sri-lanka.svg") calc(var(--n) * var(--strip) * -1) 0 / var(--wide) no-repeat;
+  animation:
+    season-cloth var(--wave) var(--sine) var(--from) infinite alternate,
+    season-lean var(--wave) var(--sine) calc(var(--from) + var(--wave) / 2) infinite alternate;
+}
+.season-flag > i:nth-of-type(n + 13) {
+  --fold: calc(var(--a) * 1.5);
+  --lit: 0;
+  left: calc((var(--n) - 0.5) * var(--strip));
+  width: calc(var(--strip) * 2);
+  background: linear-gradient(90deg, transparent, #000, transparent);
+  opacity: 0; /* no folds on a flag that does not wave */
+}
+.season-flag > i:nth-of-type(13) {
+  background: linear-gradient(90deg, transparent 50%, #000 50%, transparent);
+}
+.season-flag > i:last-of-type {
+  background: linear-gradient(90deg, transparent, #000 50%, transparent 50%);
+}
+/* Nothing passes in front of the national flag */
+[data-season="independence"] .season {
+  z-index: 2;
+}
+.season-sway {
+  transform-origin: 50% 0;
+  animation-name: season-sway;
+  animation-duration: 2.6s;
+}
+.season-turn {
+  transform-origin: 50% 0;
+  animation: season-turn 5s var(--sine) calc(var(--i) * -1.7s) infinite alternate;
 }
 .season-spin {
   animation: season-spin 40s linear infinite;
@@ -724,12 +814,31 @@ html.lenis {
   animation-name: season-drift;
   animation-duration: 16s;
 }
-/* New Year: rockets burst, the figures turn over one after the other */
-.season-burst {
-  animation: season-burst 3.6s ease-out calc(var(--i) * -1.1s) infinite;
+.season-drift:nth-child(even) {
+  animation-duration: 23s;
 }
-.season-burst--top {
-  transform-origin: 50% 0;
+/* New Year: rockets go up and burst, the figures turn over one after the other */
+[data-season="new-year"] .season__body:has(.season-rocket) {
+  animation: none;
+}
+:is(.season-rocket, .season-ray, .season-spark),
+[data-season="new-year"] .season-glow {
+  animation: 4.4s linear calc(var(--i) * -1.3s) infinite;
+}
+.season-rocket {
+  stroke-dasharray: 10 99;
+  stroke-dashoffset: 10;
+  animation-name: season-rocket;
+}
+.season-ray {
+  stroke-dasharray: 20 99;
+  animation-name: season-ray;
+}
+.season-spark {
+  animation-name: season-spark;
+}
+[data-season="new-year"] .season-glow {
+  animation-name: season-flash;
 }
 .season-flip {
   animation: season-flip 8s ease-in-out calc(var(--i) * 0.15s) infinite;
@@ -769,14 +878,96 @@ html.lenis {
 /* Rain drops grow on the cable and let go. On Maha Sivarathri a leaf falls now
    and then. */
 [data-season="monsoon"] .season__thing {
-  animation: season-fall 5s ease-in infinite;
+  animation: season-fall calc(5s + var(--odd) * 1s) ease-in calc(var(--i) * -2.9s) infinite;
+}
+[data-season="monsoon"] .season__body {
+  animation: none;
 }
 [data-season="sivarathri"] .season__thing:nth-child(even) {
-  animation: season-leaf 5s ease-in-out infinite;
+  animation: season-leaf calc(5s + var(--odd) * 1s) ease-in-out calc(var(--i) * -2.9s) infinite;
 }
-/* Very weak devices only move whole things */
-[data-quality="low"] .season svg * {
+/* Very weak devices only move whole things, and nothing falls */
+[data-quality="low"] .season__body * {
   animation: none;
+}
+:is([data-quality="low"], [data-lite="slow"]) .fall {
+  display: none;
+}
+
+/* What falls through the hero. Every piece is one small picture that the graphics
+   chip moves, so the page itself has nothing to do. Near pieces are larger and
+   faster. A piece starts somewhere on its way (--at), so the air is never empty. */
+.fall {
+  --snow: #8FA9C4;
+  --sine: cubic-bezier(0.37, 0, 0.63, 1);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dark .fall {
+  --snow: #F1F6FC;
+}
+.fall > span {
+  --time: calc(24s - var(--z) * 11s);
+  --at: calc(var(--n) * -60s);
+  --seen: calc(0.4 + var(--z) * 0.5);
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * 100%);
+  font-size: calc(0.42rem + var(--z) * 0.5rem);
+  opacity: 0;
+  animation:
+    fall-down var(--time) linear var(--at) infinite,
+    fall-sway calc(3s + var(--x) * 2.5s) var(--sine) var(--at) infinite alternate,
+    fall-turn calc(12s + var(--n) * 14s) linear infinite;
+}
+.fall--tumble > span {
+  animation-name: fall-down, fall-tumble, none;
+}
+.fall--rise > span {
+  --time: calc(17s - var(--z) * 6s);
+  animation-direction: reverse, alternate, normal;
+}
+.fall--rain > span {
+  --time: calc(1.5s - var(--z) * 0.6s);
+  --seen: calc(0.18 + var(--z) * 0.3);
+  --slant: -13svh;
+  rotate: 7deg;
+  animation-name: fall-down, none, none;
+}
+/* Christmas: fine snow far behind. One picture with many small spots, repeated
+   sideways at different widths, moves down by exactly its own height. */
+[data-season="christmas"] .fall:first-of-type::before {
+  content: "";
+  position: absolute;
+  inset: -480px 0 0;
+  opacity: 0.5;
+  background:
+    radial-gradient(circle at 20% 12%, var(--snow) 1px, transparent 2px) 0 0 / 230px 480px,
+    radial-gradient(circle at 70% 31%, var(--snow) 1.3px, transparent 2.3px) 0 0 / 310px 480px,
+    radial-gradient(circle at 40% 52%, var(--snow) 0.9px, transparent 1.9px) 0 0 / 190px 480px,
+    radial-gradient(circle at 85% 68%, var(--snow) 1.2px, transparent 2.2px) 0 0 / 270px 480px,
+    radial-gradient(circle at 10% 86%, var(--snow) 1px, transparent 2px) 0 0 / 350px 480px;
+  animation: fall-far 26s linear infinite;
+}
+.fall-dot {
+  display: block;
+  width: 0.95em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, currentColor 45%, transparent);
+}
+.fall-firefly {
+  color: #D7E26A;
+  animation: season-light 1.7s var(--sine) var(--at) infinite alternate;
+  --dark: 0;
+}
+.fall-rain {
+  display: block;
+  width: 1.5px;
+  height: 5.5em;
+  background: linear-gradient(transparent, var(--s2));
 }
 
 /* ──────────────────────────────────────────────────────────────
@@ -789,16 +980,19 @@ html.lenis {
 }
 
 @keyframes season-swing {
-  from { transform: rotate(-4deg); }
-  to { transform: rotate(4deg); }
+  from { rotate: calc(var(--swing) * -1); }
+  to { rotate: var(--swing); }
 }
-@keyframes season-glow {
-  from { opacity: 0.2; }
-  to { opacity: 0.8; }
+@keyframes season-gust {
+  0%, 60%, 100% { transform: none; }
+  72% { transform: rotate(calc(var(--swing) * -1.2)); }
+  86% { transform: rotate(calc(var(--swing) * 0.5)); }
 }
-@keyframes season-blink {
-  from { opacity: 0.03; }
-  to { opacity: 0.8; }
+@keyframes season-light {
+  from { opacity: var(--dark, 0.55); }
+}
+@keyframes season-dim {
+  from { opacity: 0.62; }
 }
 @keyframes season-lights {
   to { stroke-dashoffset: calc(var(--gap, 4.5px) * -1); }
@@ -809,19 +1003,29 @@ html.lenis {
   65% { transform: scale(1.04, 0.95) skewX(-4deg); }
   100% { transform: scale(0.94, 1.12) skewX(4deg); }
 }
-@keyframes season-twinkle {
-  to { transform: scale(0.72) rotate(45deg); }
+@keyframes season-tail {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
 }
 @keyframes season-wave {
   from { transform: skewX(-6deg); }
   to { transform: skewX(6deg) scaleY(0.94); }
 }
-@keyframes season-turn {
-  to { transform: scaleX(0.55); }
+@keyframes season-cloth {
+  from { translate: 0 calc(var(--a) * -1em); }
+  to { translate: 0 calc(var(--a) * 1em); }
 }
-@keyframes season-bloom {
-  from { transform: scale(0.9, 0.96); }
-  to { transform: scale(1.06, 1.02); }
+@keyframes season-lean {
+  from { transform: skewY(calc(var(--a) * -45deg)); opacity: var(--fold, 1); }
+  to { transform: skewY(calc(var(--a) * 45deg)); opacity: var(--lit, 1); }
+}
+@keyframes season-sway {
+  from { transform: skewX(-2.5deg); }
+  to { transform: skewX(2.5deg); }
+}
+@keyframes season-turn {
+  from { transform: perspective(22em) rotateY(-36deg); }
+  to { transform: perspective(22em) rotateY(36deg); }
 }
 @keyframes season-spin {
   to { transform: rotate(360deg); }
@@ -830,11 +1034,24 @@ html.lenis {
   from { transform: translateX(-24px); }
   to { transform: translateX(28px); }
 }
-@keyframes season-burst {
-  0% { transform: scale(0.1); opacity: 0; }
-  10% { opacity: 1; }
-  35%, 74% { transform: none; opacity: 1; }
-  92%, 100% { transform: scale(1.12); opacity: 0; }
+@keyframes season-rocket {
+  0% { stroke-dashoffset: 10; }
+  13%, 100% { stroke-dashoffset: -50; }
+}
+@keyframes season-ray {
+  0%, 11% { stroke-dashoffset: 20; animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1); }
+  55%, 100% { stroke-dashoffset: -60; }
+}
+@keyframes season-spark {
+  0%, 11% { transform: scale(0.15); opacity: 0; }
+  12% { transform: scale(0.15); opacity: 1; animation-timing-function: cubic-bezier(0.15, 0.85, 0.3, 1); }
+  40% { transform: none; opacity: 1; animation-timing-function: ease-in; }
+  88%, 100% { transform: translateY(7px) scale(1.04); opacity: 0; }
+}
+@keyframes season-flash {
+  0%, 10% { opacity: 0; }
+  14% { opacity: 1; animation-timing-function: ease-out; }
+  70%, 100% { opacity: 0; }
 }
 @keyframes season-flip {
   0%, 90%, 100% { transform: none; }
@@ -882,6 +1099,25 @@ html.lenis {
   0% { transform: scale(0); }
   30%, 50% { transform: none; opacity: 1; }
   88%, 100% { transform: translateY(38svh); opacity: 0; }
+}
+@keyframes fall-down {
+  0% { translate: 0 -5rem; opacity: 0; }
+  8%, 78% { opacity: var(--seen); }
+  100% { translate: var(--slant, 0) 100svh; opacity: 0; }
+}
+@keyframes fall-far {
+  to { translate: 0 480px; }
+}
+@keyframes fall-sway {
+  from { transform: translateX(calc(-0.4rem - var(--z) * 1.1rem)); }
+  to { transform: translateX(calc(0.4rem + var(--z) * 1.1rem)); }
+}
+@keyframes fall-turn {
+  to { rotate: 360deg; }
+}
+@keyframes fall-tumble {
+  from { transform: translateX(calc(-0.8rem - var(--z) * 1.8rem)) rotate(-35deg) rotateX(-65deg) rotateY(-30deg); }
+  to { transform: translateX(calc(0.8rem + var(--z) * 1.8rem)) rotate(40deg) rotateX(60deg) rotateY(50deg); }
 }
 @keyframes season-leaf {
   0% { transform: scale(0); }
@@ -1048,6 +1284,24 @@ html.lenis {
   94%, 100% { transform: translate(1050px, 128px); opacity: 0; }
 }
 
+/* The visitor turned animations off with the button in the menu (lib/still.ts),
+   or the system asks for less motion: the same rules, once for each */
+[data-still] *,
+[data-still] *::before,
+[data-still] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+[data-still] .season--walk .season__row {
+  margin-inline: auto;
+}
+/* The "How I work" drawings in their finished state at once, without the delays */
+[data-still] .loop *,
+[data-still] .how-panel,
+[data-still] .how-panel * {
+  animation: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1059,4 +1313,43 @@ html.lenis {
   .season--walk .season__row {
     margin-inline: auto;
   }
+}
+
+/* Small label below a button while the pointer or the keyboard is on it */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip); /* for browsers that do not know the next line */
+  content: attr(data-tip) / "";
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  width: max-content;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--slab);
+  color: var(--slab-fg);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: right;
+  white-space: pre;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 -4px;
+  transition: opacity 0.15s, translate 0.15s;
+}
+@media (hover: hover) {
+  [data-tip]:hover::after {
+    opacity: 1;
+    translate: none;
+  }
+}
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  translate: none;
+}
+section > div > [data-tip]::after {
+  top: auto;
+  bottom: calc(100% + 0.6rem);
 }

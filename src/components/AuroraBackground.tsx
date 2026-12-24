@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useStill } from "@/lib/still";
 
 /**
  * Moving mesh-gradient backdrop.
@@ -24,13 +25,13 @@ const SPOT_FOLLOW = 0.09;
 export function AuroraBackground() {
   const blobRefs = useRef<(HTMLDivElement | null)[]>([]);
   const spotRef = useRef<HTMLDivElement>(null);
+  const still = useStill();
 
   useEffect(() => {
     const spot = spotRef.current;
     const blobs = blobRefs.current.filter(Boolean) as HTMLDivElement[];
     const finePointer = window.matchMedia("(pointer: fine)");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!finePointer.matches || reducedMotion.matches) return;
+    if (!finePointer.matches || still) return;
 
     let raf = 0;
     let running = false;
@@ -85,8 +86,9 @@ export function AuroraBackground() {
     return () => {
       window.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(raf);
+      if (spot) spot.style.opacity = "";
     };
-  }, []);
+  }, [still]);
 
   return (
     <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden">

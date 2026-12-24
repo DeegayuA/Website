@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { nav, site } from "@/data/site";
+import { AnimationToggle } from "./AnimationToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import { cn } from "@/lib/utils";
 import { usePreloadGate } from "@/lib/preload";
@@ -77,7 +78,8 @@ export function Navbar() {
         >
           <Link
             href="/#home"
-            className="group flex items-center gap-2.5 font-black uppercase tracking-tight text-foreground"
+            // The narrowest phones need the room for the animation button
+            className="group flex items-center gap-2.5 font-black uppercase tracking-tight text-foreground max-[22.4rem]:hidden"
             style={{ fontFamily: "var(--font-sinhala), var(--font-kanit), sans-serif" }}
           >
             <Image
@@ -124,7 +126,10 @@ export function Navbar() {
             })}
           </ul>
 
-          <ThemeToggle />
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <AnimationToggle />
+            <ThemeToggle />
+          </div>
         </nav>
       </motion.div>
     </header>

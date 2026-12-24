@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useScroll, useSpring, useReducedMotion } from "motion/react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { useStill } from "@/lib/still";
 
 /**
  * Thin scroll-progress hairline pinned above the navbar — the one place the
@@ -13,7 +14,7 @@ export function ScrollProgress() {
     damping: 28,
     restDelta: 0.001,
   });
-  const reduced = useReducedMotion();
+  const reduced = useStill();
 
   if (reduced) return null;
 

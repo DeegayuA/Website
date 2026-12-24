@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { isStill, watchStill } from "@/lib/still";
 
 /**
  * Adaptive visual-quality tiers.
@@ -36,7 +37,7 @@ export function detectTier(): QualityTier {
   // Automated browsers (crawlers, AI agents, Lighthouse) often run software
   // WebGL yet score "high" — skip the fluid sim and flourishes for them.
   if (navigator.webdriver) return "low";
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "low";
+  if (isStill()) return "low";
 
   const fine = window.matchMedia("(pointer: fine)").matches;
   const wideEnough = window.matchMedia("(min-width: 768px)").matches;
@@ -59,7 +60,9 @@ export function detectTier(): QualityTier {
 }
 
 const SLOW_FRAME_MS = 26; // average above this means the device cannot keep up
+const SAVING_FRAME_MS = 36; // up to this it may only save battery: 30 frames a second
 const MEASURED_FRAMES = 40;
+const CLEAR_FRAMES = 15; // twice as slow as that is clear sooner
 
 const QualityContext = createContext<QualityTier>("low");
 const LiteContext = createContext(false);
@@ -92,14 +95,13 @@ export function QualityProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     update();
 
-    // Re-evaluate if the user toggles reduced-motion or switches pointer type
-    // (e.g. plugs in a mouse, rotates a 2-in-1).
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Re-evaluate if the user turns animations off or on, or switches pointer
+    // type (e.g. plugs in a mouse, rotates a 2-in-1).
+    const stop = watchStill(update);
     const pointer = window.matchMedia("(pointer: fine)");
-    motion.addEventListener("change", update);
     pointer.addEventListener("change", update);
     return () => {
-      motion.removeEventListener("change", update);
+      stop();
       pointer.removeEventListener("change", update);
     };
   }, [update]);
@@ -116,13 +118,17 @@ export function QualityProvider({ children }: { children: React.ReactNode }) {
     const frame = (now: number) => {
       average += (Math.min(now - last, 100) - average) / Math.min(++measured, MEASURED_FRAMES);
       last = now;
-      if (measured > MEASURED_FRAMES && average > SLOW_FRAME_MS) {
+      if (
+        (measured > MEASURED_FRAMES && average > SLOW_FRAME_MS) ||
+        (measured > CLEAR_FRAMES && average > 2 * SLOW_FRAME_MS)
+      ) {
         slow.current = true;
         if (tier === "high") {
           update();
         } else {
           setLite(true);
-          document.documentElement.dataset.lite = "";
+          // "slow" also takes the falling layer away (globals.css)
+          document.documentElement.dataset.lite = average > SAVING_FRAME_MS ? "slow" : "";
           window.removeEventListener("scroll", onScroll);
         }
         return;

@@ -6,15 +6,15 @@ import {
   AnimatePresence,
   useMotionValue,
   useSpring,
-  useReducedMotion,
 } from "motion/react";
 import { site } from "@/data/site";
 import { FadeIn } from "@/components/FadeIn";
 import { ContactButton } from "@/components/ContactButton";
 import { HeroFluid } from "@/components/HeroFluid";
 import { Magnetic } from "@/components/Magnetic";
-import { SeasonLine, useSeason } from "@/components/Season";
+import { SeasonFall, SeasonLine, useSeason } from "@/components/Season";
 import type { Season } from "@/data/seasons";
+import { useStill } from "@/lib/still";
 
 /* ── Rotating roles line ───────────────────────────────────── */
 const LINE_CLASS = {
@@ -26,7 +26,7 @@ const LINE_CLASS = {
 
 function RoleRotator({ greeting }: { greeting: Season["greeting"] }) {
   const [i, setI] = useState(0);
-  const reduced = useReducedMotion();
+  const reduced = useStill();
 
   useEffect(() => {
     if (reduced) return;
@@ -42,10 +42,8 @@ function RoleRotator({ greeting }: { greeting: Season["greeting"] }) {
   ]);
   const line = lines[i % lines.length];
 
-  /* No structural branch on `reduced` — useReducedMotion is null during SSR
-     but true on the first client render, and a different tree would be a
-     hydration mismatch. The effect above already skips rotation, so reduced
-     users simply keep the first role rendered statically. */
+  /* No structural branch on `reduced`: the effect above already skips the
+     rotation, so without animations the role that is shown simply stays. */
   return (
     <div className="relative h-5 w-full sm:h-6">
       {/* Static list for screen readers — the rotating copy would otherwise
@@ -88,7 +86,7 @@ function NameRotator({ ink }: { ink: Season["ink"] | undefined }) {
   const headingRef = useRef<HTMLDivElement>(null);
   // The pointer-pause hit area — the tilting wrapper around heading + ink
   const areaRef = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useStill();
 
   // 3D tilt — springs chase the pointer, settle to flat when it leaves
   const rx = useMotionValue(0);
@@ -247,7 +245,7 @@ function NameRotator({ ink }: { ink: Season["ink"] | undefined }) {
 function Intro() {
   const [shown, setShown] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useStill();
 
   useEffect(() => {
     if (reduced || navigator.webdriver) return;
@@ -297,6 +295,7 @@ export function Hero() {
          address bar, so the name does not jump during the first scroll */
       className="relative flex min-h-svh flex-col overflow-x-clip"
     >
+      {season && <SeasonFall season={season} />}
       {season && !aboveName && <SeasonLine season={season} />}
 
       {/* Heading block — h1 is SSR-visible, never opacity-animated */}

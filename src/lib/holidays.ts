@@ -11,7 +11,8 @@ export function readCalendar(ics: string, known: Record<string, string>) {
     const [, y, m, d] = event.match(/DTSTART;VALUE=DATE:(\d{4})(\d\d)(\d\d)/) ?? [];
     const name = event.match(/SUMMARY:(.+)/)?.[1].trim();
     if (!y || !name || years.has(y) || !event.includes("DESCRIPTION:Public holiday")) continue;
-    all[`${y}-${m}-${d}`] = name;
+    const date = `${y}-${m}-${d}`;
+    all[date] = all[date] ? `${all[date]} and ${name}` : name; // two holidays can share a day
   }
   return all;
 }

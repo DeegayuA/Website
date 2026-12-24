@@ -15,9 +15,9 @@
  */
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { useReducedMotion } from "motion/react";
 import { preloadDone } from "@/lib/preload";
 import { useQuality } from "@/lib/quality";
+import { useStill } from "@/lib/still";
 
 const SIM_RES = 96;
 const DYE_RES = 384;
@@ -386,7 +386,7 @@ export function HeroFluid({
   /* Mirrors the IntersectionObserver below so the language-swap effect can
      skip the (expensive) mask re-rasterisation while the hero is offscreen. */
   const visibleRef = useRef(true);
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   /* Quality-tier gate: "low" (weak/mobile hardware) never starts the sim;
      "medium" runs it at reduced resolution. The provider starts every load
      at "low" and upgrades after mount, so the sim only ever enhances in. */

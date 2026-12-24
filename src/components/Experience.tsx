@@ -1,12 +1,12 @@
-"use client";
-
 import Image from "next/image";
 import { Code2 } from "lucide-react";
 import { work, education, type TimelineEntry } from "@/data/experience";
 import { FadeIn } from "./FadeIn";
 import { ParallaxDrift } from "./ParallaxDrift";
 
-/* "Sep 2025 — Present" → "1 yr 0 mos" (LinkedIn-style duration) */
+/* "Sep 2025 — Present" → "1 yr 0 mos" (LinkedIn-style duration). Only the server
+   may work this out: in the browser the month can be another one than in the
+   HTML, and React would then build the whole page again. */
 const MONTHS: Record<string, number> = {
   Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
   Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,

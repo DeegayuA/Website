@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useLite, useQuality } from "@/lib/quality";
 
-/** True on mouse-driven, motion-friendly devices; false on server/touch. */
+/** True on mouse-driven devices; false on server/touch. */
 function useFinePointer() {
   return useSyncExternalStore(
     (onChange) => {
@@ -12,9 +12,7 @@ function useFinePointer() {
       mq.addEventListener("change", onChange);
       return () => mq.removeEventListener("change", onChange);
     },
-    () =>
-      window.matchMedia("(pointer: fine)").matches &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => window.matchMedia("(pointer: fine)").matches,
     () => false,
   );
 }
@@ -28,7 +26,8 @@ function useFinePointer() {
 export function CustomCursor() {
   const tier = useQuality();
   const lite = useLite();
-  // On a slow device the browser's own cursor always follows better
+  // On a slow device the browser's own cursor always follows better. The tier is
+  // also "low" when animations are off.
   const enabled = useFinePointer() && tier !== "low" && !lite;
   const [visible, setVisible] = useState(false);
   const [hovering, setHovering] = useState(false);

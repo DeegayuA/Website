@@ -5,7 +5,6 @@ import {
   motion,
   useMotionValue,
   useSpring,
-  useReducedMotion,
 } from "motion/react";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, Star } from "lucide-react";
@@ -19,6 +18,7 @@ import { CommitMap } from "./CommitMap";
 import { PicturesButton } from "./Gallery";
 import { ThemedImage } from "./ThemedImage";
 import { cn } from "@/lib/utils";
+import { useStill } from "@/lib/still";
 
 const MAX_TILT = 5;
 
@@ -32,7 +32,7 @@ export function ProjectCard({
   activity?: RepoActivity;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
   const srx = useSpring(rx, { stiffness: 180, damping: 20 });

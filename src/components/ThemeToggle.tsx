@@ -29,9 +29,9 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={() => setTheme(next)}
-      className="glass-button flex h-10 w-10 items-center justify-center rounded-full text-foreground/80 hover:bg-accent-soft hover:text-accent"
+      className="glass-button flex h-8 w-8 items-center justify-center rounded-full text-foreground/80 hover:bg-accent-soft hover:text-accent sm:h-10 sm:w-10"
       aria-label={`Theme: ${current}. Switch to ${next} mode`}
-      title={`Theme: ${current} — click for ${next}`}
+      data-tip={`Theme: ${current}. Click for ${next}.`}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span

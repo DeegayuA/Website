@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { animate, motion } from "motion/react";
 import { PRELOAD_EVENT, PRELOAD_KEY } from "@/lib/preload";
 import { readSession, writeSession } from "@/lib/session";
+import { isStill } from "@/lib/still";
 
 // Client-only gate: skip on revisits and under reduced motion. Server
 // snapshot is `false`, so SSR renders nothing and hydration matches.
@@ -12,7 +13,7 @@ const getCanPlay = () =>
   !(
     navigator.webdriver || // bots/AI agents get the page immediately
     readSession(PRELOAD_KEY) ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    isStill()
   );
 const getServerCanPlay = () => false;
 

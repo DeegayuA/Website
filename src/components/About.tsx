@@ -1,5 +1,3 @@
-"use client";
-
 import { site, stats, socials } from "@/data/site";
 import type { ContributionSpan } from "@/lib/github";
 import { ContributionGraph } from "@/components/ContributionGraph";

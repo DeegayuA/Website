@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { independence } from "@/data/seasons";
 
 /* The things that hang on the cable, or stand on it, on Sri Lankan festival
    days. Hanging things touch the cable at (0, 0) and go down, standing ones have
@@ -7,22 +8,122 @@ import type { CSSProperties, ReactNode } from "react";
    festival (globals.css) and outlines follow the theme. What is white, black or
    brown in real life has a fixed colour, so it looks the same on both pages. */
 
-function Drawing({ box, children }: { box: string; children: ReactNode }) {
-  const [, top, width, height] = box.split(" ").map(Number);
+function Drawing({
+  box,
+  light,
+  turns,
+  children,
+}: {
+  box: string;
+  /** A soft light behind the drawing: x, y, radius, colour */
+  light?: [x: number, y: number, radius: number, colour: string];
+  /** Turns slowly on its thread */
+  turns?: boolean;
+  children: ReactNode;
+}) {
+  const [left, top, width, height] = box.split(" ").map(Number);
+  const em = (units: number) => `${units / 16}em`;
   return (
-    <svg
-      viewBox={box}
-      style={{ width: `${width / 16}em`, height: `${height / 16}em`, "--feet": `${top / 16}em` } as CSSProperties}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {children}
-    </svg>
+    <span className="season__body" style={{ "--h": height / 16, "--feet": em(top) } as CSSProperties}>
+      {light && (
+        <i
+          className="season-glow"
+          style={{ left: em(light[0] - left), top: em(light[1] - top), width: em(light[2] * 2), color: `var(${light[3]})` }}
+        />
+      )}
+      <svg
+        viewBox={box}
+        className={turns ? "season-turn" : undefined}
+        style={{ width: em(width), height: em(height) }}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {children}
+      </svg>
+    </span>
   );
 }
+
+/* The glass keeps its shape and its colour. Only the light in it changes: a dark
+   layer goes away while the hot middle and the light around the bulb come up. */
+const GLASS =
+  "M-3.6 10.5C-6.6 12.6-8 15.6-7.8 19.2-7.5 24.8-4.6 29.4-1.6 32.4Q0 33.8 1.6 32.4C4.6 29.4 7.5 24.8 7.8 19.2 8 15.6 6.6 12.6 3.6 10.5z";
+
+const bulb = (colour: string, tilt: number) => (
+  <Drawing box="-14 0 28 38" light={[0, 21, 27, colour]}>
+    <g transform={`rotate(${tilt})`}>
+      <path d="M0 0V4" strokeWidth="1.2"/>
+      <path d={GLASS} fill={`var(${colour})`} stroke="none"/>
+      <path className="season-dim" d={GLASS} fill="#0A0C10" stroke="none"/>
+      <circle className="season-hot" cy="21.5" r="8.5" fill="url(#season-hot)" stroke="none"/>
+      <path d={GLASS}/>
+      <path d="M-4.6 15.4C-5.7 18.4-5 22-3.2 25" stroke="#FBF6EE" strokeWidth="1.4" opacity=".8"/>
+      <path d="M-3.6 4.4H3.6V10.5H-3.6z" fill="currentColor"/>
+      <path d="M-3.2 7.4H3.2" stroke="var(--panel)" strokeWidth="1"/>
+    </g>
+  </Drawing>
+);
+
+/* A rocket goes up, rays shoot out of the middle, then the sparks sink and go
+   out. `drop` bends the rays down like a willow. */
+const firework = (rays: number, radius: number, drop: number, colour: string, second: string) => {
+  const at = (ray: number, part: number, sink = drop) => {
+    const angle = (ray / rays) * 2 * Math.PI;
+    const x = radius * part * Math.sin(angle);
+    const y = 46 - radius * part * Math.cos(angle) + sink * part * part;
+    return `${x.toFixed(1)} ${y.toFixed(1)}`;
+  };
+  const each = (draw: (ray: number) => string) => Array.from({ length: rays }, (_, ray) => draw(ray)).join("");
+  // Every second ray is shorter, so the sparks never stand in a neat circle
+  const reach = (ray: number) => (ray % 2 ? 0.82 : 1);
+  return (
+    <Drawing box="-40 0 80 96" light={[0, 46, 48, colour]}>
+      <path className="season-rocket" d="M0 96V46" stroke={`var(${second})`} strokeWidth="1.6"/>
+      <path className="season-ray" d={each((ray) => `M${at(ray, 0.14)}Q${at(ray, 0.5, 0)} ${at(ray, 0.88 * reach(ray))}`)} stroke={`var(${colour})`} strokeWidth="1.6"/>
+      <path className="season-spark" d={each((ray) => `M${at(ray, reach(ray))}h.1`)} stroke={`var(${colour})`} strokeWidth="3.4"/>
+      <path className="season-spark" d={each((ray) => `M${at(ray + 0.5, 0.58)}h.1`)} stroke={`var(${second})`} strokeWidth="2.4"/>
+    </Drawing>
+  );
+};
+
+/* Small things that fall through the hero: snow, flowers, petals, paper, stars */
+const ring = (count: number, d: string) => Array.from({ length: count }, (_, i) => <path key={i} d={d} transform={`rotate(${(i * 360) / count})`}/>);
+
+const snowflake = (arm: string) => (
+  <Drawing box="-16 -16 32 32">
+    <g stroke="var(--snow)">{ring(6, arm)}</g>
+  </Drawing>
+);
+
+const petal = (colour: string) => (
+  <Drawing box="-9 -12 18 24">
+    <path d="M0-11C7-7 9 3 0 11-8 4-7-6 0-11z" fill={`var(${colour})`} strokeWidth="1.2"/>
+    <path d="M0-7C1.5-2 1.5 3 0 7" stroke="#FBF6EE" strokeWidth="1.2" opacity=".7"/>
+  </Drawing>
+);
+
+const paper = (colour: string) => (
+  <Drawing box="-6 -9 12 18">
+    <path d="M-5-8H5V8H-5z" fill={`var(${colour})`} stroke="none"/>
+  </Drawing>
+);
+
+/* The blue water lily, the national flower */
+const lilyPetals = ring(9, "M0 0C-4.6-5-3.6-11.5 0-16 3.6-11.5 4.6-5 0 0z");
+const lily = (
+  <>
+    <g fill="#5B6FD6" strokeWidth="1.1">{lilyPetals}</g>
+    <g fill="#9DABF2" strokeWidth=".8" transform="rotate(20) scale(.68)">{lilyPetals}</g>
+    <circle r="3.6" stroke="#F0B400" strokeWidth="2.6" strokeDasharray="0 2.83"/>
+    <circle r="1.8" fill="#F0B400" stroke="none"/>
+  </>
+);
+
+/* A soft round spot */
+const dot = (colour: string) => <i className="fall-dot" style={{ color: `var(${colour})` }}/>;
 
 const things = {
   "avurudu-sun": () => (
@@ -54,8 +155,7 @@ const things = {
     </Drawing>
   ),
   "brass-lamp": () => (
-    <Drawing box="-32 -130 64 130">
-      <g className="season-glow" fill="var(--s2)" fillOpacity=".4" stroke="none" opacity=".45"><circle cy="-82" r="33.6"/><circle cy="-82" r="28.2"/><circle cy="-82" r="22.8"/></g>
+    <Drawing box="-32 -130 64 130" light={[0, -82, 49, "--s2"]}>
       <g fill="var(--s2)">
       <path d="M0-128c1.5 6 5.5 9 5.5 14 0 4-2.9 6-3.3 8h2.2c1.6 0 1.6 3.4 0 3.4l-2 .6.2 7c4 1 4 7 .4 8h3c1.8 0 1.8 3.6 0 3.6l-2 .4c.6 4 4 7 9 9l-5 5.5h-16l-5-5.5c5-2 8.4-5 9-9l-2-.4c-1.8 0-1.8-3.6 0-3.6h3c-3.6-1-3.6-7 .4-8l.2-7-2-.6c-1.6 0-1.6-3.4 0-3.4h2.2c-.4-2-3.3-4-3.3-8 0-5 4-8 5.5-14zM0-66h6l-2 2.5 2.4.5c1.6 0 1.6 3.4 0 3.4l-3 .6c.2 3 4.2 5 4 10-.2 4-3.4 5-3.8 7h2c1.6 0 1.6 3.4 0 3.4l-2.6.6.4 12h3.2c1.8 0 1.8 3.6 0 3.6l-1.6.4c1 7 8 9.5 13 10h7c1.6 0 1.6 3 0 3-1 4-4 4.5-6 4.6l2 3.5h-42l2-3.5c-2-.1-5-.6-6-4.6-1.6 0-1.6-3 0-3h7c5-.5 12-3 13-10l-1.6-.4c-1.8 0-1.8-3.6 0-3.6h3.2l.4-12-2.6-.6c-1.6 0-1.6-3.4 0-3.4h2c-.4-2-3.6-3-3.8-7-.2-5 3.8-7 4-10l-3-.6c-1.6 0-1.6-3.4 0-3.4l2.4-.5-2-2.5h6z"/>
       <path d="M0-69.4c2-2.6 5-4.8 10-5.2 6 .2 13-1.4 17.6-6.4-1.6 10-9.6 14-19.6 15h-16c-10-1-18-5-19.6-15 4.6 5 11.6 6.6 17.6 6.4 5 .4 8 2.6 10 5.2z"/>
@@ -72,79 +172,27 @@ const things = {
       <path d="M-14-76.6c-3 0-1.4-4 .2-6.6 1.6 2.6 2.8 6.6-.2 6.6ZM14-76.6c-3 0-1.4-4 .2-6.6 1.6 2.6 2.8 6.6-.2 6.6ZM-25.5-81.6c-3 0-1.4-4 .2-6.6 1.6 2.6 2.8 6.6-.2 6.6ZM25.5-81.6c-3 0-1.4-4 .2-6.6 1.6 2.6 2.8 6.6-.2 6.6ZM0-74.6c-3 0-1.4-4 .2-6.6 1.6 2.6 2.8 6.6-.2 6.6Z" fill="#FBF6EE" stroke="none"/>
     </Drawing>
   ),
-  "bulb-1": () => (
-    <Drawing box="-14 0 28 38">
-      <circle cx="2.2" cy="22" r="11.2" fill="var(--s1)" stroke="none" opacity=".25" className="season-blink"/>
-      <g transform="rotate(-6)">
-        <path d="M0 0V4" strokeWidth="1.2"/>
-        <path d="M-3.6 10.5C-6.6 12.6-8 15.6-7.8 19.2-7.5 24.8-4.6 29.4-1.6 32.4Q0 33.8 1.6 32.4C4.6 29.4 7.5 24.8 7.8 19.2 8 15.6 6.6 12.6 3.6 10.5z" fill="var(--s1)"/>
-        <circle cy="21" r="6" fill="#FBF6EE" stroke="none" opacity=".3" className="season-blink"/>
-        <path d="M-4.4 15.4C-5.7 18.4-5 22-3.2 25" stroke="#FBF6EE" strokeWidth="1.5"/>
-        <path d="M-3.6 4.4H3.6V10.5H-3.6z" fill="currentColor"/>
-        <path d="M-3.2 7.4H3.2" stroke="var(--panel)" strokeWidth="1"/>
-      </g>
-    </Drawing>
-  ),
-  "bulb-2": () => (
-    <Drawing box="-14 0 28 38">
-      <circle cx="-1.5" cy="22" r="11.2" fill="var(--s2)" stroke="none" opacity=".25" className="season-blink"/>
-      <g transform="rotate(4)">
-        <path d="M0 0V4" strokeWidth="1.2"/>
-        <path d="M-3.6 10.5C-6.6 12.6-8 15.6-7.8 19.2-7.5 24.8-4.6 29.4-1.6 32.4Q0 33.8 1.6 32.4C4.6 29.4 7.5 24.8 7.8 19.2 8 15.6 6.6 12.6 3.6 10.5z" fill="var(--s2)"/>
-        <circle cy="21" r="6" fill="#FBF6EE" stroke="none" opacity=".3" className="season-blink"/>
-        <path d="M-4.4 15.4C-5.7 18.4-5 22-3.2 25" stroke="#FBF6EE" strokeWidth="1.5"/>
-        <path d="M-3.6 4.4H3.6V10.5H-3.6z" fill="currentColor"/>
-        <path d="M-3.2 7.4H3.2" stroke="var(--panel)" strokeWidth="1"/>
-      </g>
-    </Drawing>
-  ),
-  "bulb-3": () => (
-    <Drawing box="-14 0 28 38">
-      <circle cx="1.1" cy="22" r="11.2" fill="var(--s3)" stroke="none" opacity=".25" className="season-blink"/>
-      <g transform="rotate(-3)">
-        <path d="M0 0V4" strokeWidth="1.2"/>
-        <path d="M-3.6 10.5C-6.6 12.6-8 15.6-7.8 19.2-7.5 24.8-4.6 29.4-1.6 32.4Q0 33.8 1.6 32.4C4.6 29.4 7.5 24.8 7.8 19.2 8 15.6 6.6 12.6 3.6 10.5z" fill="var(--s3)"/>
-        <circle cy="21" r="6" fill="#FBF6EE" stroke="none" opacity=".3" className="season-blink"/>
-        <path d="M-4.4 15.4C-5.7 18.4-5 22-3.2 25" stroke="#FBF6EE" strokeWidth="1.5"/>
-        <path d="M-3.6 4.4H3.6V10.5H-3.6z" fill="currentColor"/>
-        <path d="M-3.2 7.4H3.2" stroke="var(--panel)" strokeWidth="1"/>
-      </g>
-    </Drawing>
-  ),
-  "bulb-4": () => (
-    <Drawing box="-14 0 28 38">
-      <circle cx="-2.6" cy="22" r="11.2" fill="var(--s4)" stroke="none" opacity=".25" className="season-blink"/>
-      <g transform="rotate(7)">
-        <path d="M0 0V4" strokeWidth="1.2"/>
-        <path d="M-3.6 10.5C-6.6 12.6-8 15.6-7.8 19.2-7.5 24.8-4.6 29.4-1.6 32.4Q0 33.8 1.6 32.4C4.6 29.4 7.5 24.8 7.8 19.2 8 15.6 6.6 12.6 3.6 10.5z" fill="var(--s4)"/>
-        <circle cy="21" r="6" fill="#FBF6EE" stroke="none" opacity=".3" className="season-blink"/>
-        <path d="M-4.4 15.4C-5.7 18.4-5 22-3.2 25" stroke="#FBF6EE" strokeWidth="1.5"/>
-        <path d="M-3.6 4.4H3.6V10.5H-3.6z" fill="currentColor"/>
-        <path d="M-3.2 7.4H3.2" stroke="var(--panel)" strokeWidth="1"/>
-      </g>
-    </Drawing>
-  ),
+  "bulb-1": () => bulb("--s1", -6),
+  "bulb-2": () => bulb("--s2", 4),
+  "bulb-3": () => bulb("--s3", -3),
+  "bulb-4": () => bulb("--s4", 7),
   "christmas-star": () => (
-    <Drawing box="-38 0 76 116">
-      <g className="season-glow" fill="var(--s3)" fillOpacity=".4" stroke="none" opacity=".45"><circle cy="48" r="38.1"/><circle cy="48" r="32"/><circle cy="48" r="25.8"/></g>
+    <Drawing box="-38 0 76 116" light={[0, 48, 55, "--s3"]} turns>
       <g className="season-tail" strokeWidth="2.6" strokeLinecap="butt">
       <path d="M-7.2 60c-1.8 14 .5 28-1.4 42M0 60c-1.4 14 1.2 28 0 53M7.2 60c-1 14 1.9 28 1.4 43" stroke="var(--s1)"/>
       <path d="M-3.6 60c-1.6 14 .8 28-.7 47M3.6 60c-1.2 14 1.6 28 .7 48" stroke="var(--s2)"/>
       </g>
       <path d="M0 0V12" strokeWidth="1.2"/>
-      <g className="season-turn">
       <path d="M0 12l8.8 23.9 25.4 1-19.9 15.7 6.9 24.5-21.2-14.1-21.2 14.1 6.9-24.5-19.9-15.7 25.4-1z" fill="#FBF6EE"/>
       <path d="M0 15.1l8.1 21.8 23.2 .9-18.2 14.4 6.3 22.4-19.4-12.9-19.4 12.9 6.3-22.4-18.2-14.4 23.2-.9z" fill="var(--s3)" stroke="none" opacity=".68"/>
       <path d="M0 48l-8.1-11.1 8.1-21.8zM0 48l8.1-11.1 23.2 .9zM0 48l13.1 4.2 6.3 22.4zM0 48l0 13.7-19.4 12.9zM0 48l-13.1 4.2-18.2-14.4z" fill="var(--s3)" stroke="none"/>
       <path d="M0 29.9L0 12M17.2 42.4L34.2 36.9M10.6 62.6L21.2 77.1M-10.6 62.6L-21.2 77.1M-17.2 42.4L-34.2 36.9" strokeWidth="1.2"/>
       <path d="M0 46Q-5.4 37.6 0 31.5Q5.4 37.6 0 46zM1.9 47.4Q8.2 39.6 15.7 42.9Q11.6 49.9 1.9 47.4zM1.2 49.6Q10.5 53.2 9.7 61.3Q1.8 59.6 1.2 49.6zM-1.2 49.6Q-1.8 59.6-9.7 61.3Q-10.5 53.2-1.2 49.6zM-1.9 47.4Q-11.6 49.9-15.7 42.9Q-8.2 39.6-1.9 47.4z" fill="var(--s1)" stroke="#FBF6EE" strokeWidth="1.2"/>
       <circle cy="48" r="3.3" fill="var(--s3)" stroke="#FBF6EE" strokeWidth="1.2"/>
-      </g>
     </Drawing>
   ),
   "clay-lamp-1": () => (
-    <Drawing box="-31 -48 62 48">
-      <g className="season-glow" fill="var(--s2)" fillOpacity=".4" stroke="none" opacity=".45"><circle cx="17" cy="-32" r="15.1"/><circle cx="17" cy="-32" r="12.7"/><circle cx="17" cy="-32" r="10.3"/></g>
+    <Drawing box="-31 -48 62 48" light={[17, -32, 22, "--s2"]}>
       <path d="M-27-18C-22-24-3-25 8-21.5 12-20.3 16-20 20.5-21 15.5-16 7-13.5-4-13.5-16-13.5-25-14.5-27-18z" fill="var(--s2)"/>
       <path d="M-27-18C-28-8-20-1-12-.9H3C11-2 17-10 20.5-21 15.5-16 7-13.5-4-13.5-16-13.5-25-14.5-27-18z" fill="var(--s1)"/>
       <path d="M20.5-21C17-10 11-2 3-.9H-4C4-3 9-8 11.5-15 15-16.6 18-18.5 20.5-21z" fill="currentColor" stroke="none" opacity=".14"/>
@@ -154,8 +202,7 @@ const things = {
     </Drawing>
   ),
   "clay-lamp-2": () => (
-    <Drawing box="-31 -48 62 48">
-      <g className="season-glow" fill="var(--s2)" fillOpacity=".4" stroke="none" opacity=".45"><circle cy="-29" r="15.7"/><circle cy="-29" r="13.2"/><circle cy="-29" r="10.6"/></g>
+    <Drawing box="-31 -48 62 48" light={[0, -29, 23, "--s2"]}>
       <path d="M-26-18C-21-24-9-25 0-25S21-24 26-18C21-13.5 11-12.7 7-12.7 5-8.5-5-8.5-7-12.7-11-12.7-21-13.5-26-18z" fill="var(--s2)"/>
       <path d="M-26-18C-27-8-18-1-10-.9H10C18-1 27-8 26-18 21-13.5 11-12.7 7-12.7 5-8.5-5-8.5-7-12.7-11-12.7-21-13.5-26-18z" fill="var(--s1)"/>
       <path d="M26-18C27-8 18-1 10-.9H1C10-2 17-7 18-14.3 21-15 24-16.2 26-18z" fill="currentColor" stroke="none" opacity=".14"/>
@@ -165,8 +212,7 @@ const things = {
     </Drawing>
   ),
   "crescent": () => (
-    <Drawing box="-39 0 78 116">
-      <g className="season-glow" fill="var(--s2)" fillOpacity=".4" stroke="none" opacity=".45"><circle cy="77" r="47"/><circle cy="77" r="39.5"/><circle cy="77" r="31.9"/></g>
+    <Drawing box="-39 0 78 116" light={[0, 77, 68, "--s2"]}>
       <path d="M0 0v41m10 2 .5 16" strokeWidth="1.2"/>
       <path d="M9.2 42.2a36 36 0 1 0 26.7 38.1A28.5 28.5 0 1 1 9.2 42.2Z" fill="var(--s2)"/>
       <path d="M-7.6 46.2a29.8 29.8 0 1 0 33.9 48.5" strokeWidth=".9"/>
@@ -196,13 +242,11 @@ const things = {
     </Drawing>
   ),
   "eid-star": () => (
-    <Drawing box="-13 0 26 64">
+    <Drawing box="-13 0 26 64" light={[0, 51, 22, "--s2"]} turns>
       <path d="M0 0v46" strokeWidth="1.2"/>
       <circle cx="0" cy="29" r="2.2" fill="var(--s1)" strokeWidth="1.2"/>
-      <g className="season-twinkle">
       <path d="M0 39.5l3.4 3.4h4.7v4.7l3.4 3.4-3.4 3.4v4.7H3.4L0 62.5l-3.4-3.4h-4.7v-4.7l-3.4-3.4 3.4-3.4v-4.7h4.7Z" fill="var(--s2)"/>
       <path d="M3.4 42.9-8.1 54.4m16.2-6.8-11.5 11.5m0-16.2L8.1 54.4m-16.2-6.8L3.4 59.1" strokeWidth=".9"/>
-      </g>
     </Drawing>
   ),
   "elephant": () => (
@@ -227,7 +271,7 @@ const things = {
     <Drawing box="-28 0 56 76">
       <path d="M0 0v18" strokeWidth="1.2"/>
       <path d="M0 19C-2 11-7 6-16 5c0 7 6 14 16 14Zm0 0C2 11 7 6 16 5c0 7-6 14-16 14Z" fill="var(--s3)" strokeWidth="1.4"/>
-      <g fill="var(--s1)" strokeWidth="1.4" className="season-bloom">
+      <g fill="var(--s1)" strokeWidth="1.4" className="season-sway">
       <path d="M2 24.6C11.7 29.9 24.3 25.7 24.7 12.9 21.9 19.4 8.4 18.4 2 24.6ZM-2 24.6C-11.7 29.9 -24.3 25.7 -24.7 12.9 -21.9 19.4 -8.4 18.4 -2 24.6Z"/>
       <path d="M1.9 25.7C7.3 34.9 19.8 37.7 26.5 27.3 20.9 31.3 10.3 23.7 1.9 25.7ZM-1.9 25.7C-7.3 34.9 -19.8 37.7 -26.5 27.3 -20.9 31.3 -10.3 23.7 -1.9 25.7Z"/>
       <path d="M1.3 26.5C1.5 36.7 10.8 44.8 20.9 39.6 14.6 40 9.2 28.7 1.3 26.5ZM-1.3 26.5C-1.5 36.7 -10.8 44.8 -20.9 39.6 -14.6 40 -9.2 28.7 -1.3 26.5Z"/>
@@ -240,8 +284,7 @@ const things = {
     </Drawing>
   ),
   "fanous": () => (
-    <Drawing box="-25 0 50 112">
-      <g className="season-glow" fill="var(--s2)" fillOpacity=".4" stroke="none" opacity=".45"><circle cy="69" r="26.9"/><circle cy="69" r="22.6"/><circle cy="69" r="18.2"/></g>
+    <Drawing box="-25 0 50 112" light={[0, 69, 39, "--s2"]}>
       <path d="M0 0v11m0 6v5" strokeWidth="1.2"/>
       <circle cx="0" cy="14" r="3" strokeWidth="1.5"/>
       <path className="season-tail" d="M0 101v3m-2.5 6 1.5-6h2l1.5 6M0 104v7" strokeWidth="1.2"/>
@@ -254,12 +297,7 @@ const things = {
     </Drawing>
   ),
   "full-moon": () => (
-    <Drawing box="-100 -200 200 200">
-      <g className="season-glow" stroke="var(--s2)" strokeWidth="7" opacity=".28">
-      <circle cy="-100" r="81.5"/>
-      <circle cy="-100" r="88.5" opacity=".6"/>
-      <circle cy="-100" r="95.5" opacity=".3"/>
-      </g>
+    <Drawing box="-100 -200 200 200" light={[0, -100, 150, "--s2"]}>
       <circle cy="-100" r="78" fill="var(--s1)" stroke="var(--s2)" strokeWidth="1.2"/>
       <g fill="var(--s2)" stroke="none" fillOpacity=".42">
       <path d="M17-170c5-.5 6.5 5 3 9-6 6.5-13.5 11-18.5 16.5-1 1.5 0 1.5 1.5.8C11-148 20-152.5 28-152c7 1 7.5 8 2 11-9 4.5-19 6-25.5 11.5C1-125-1.5-119.5-5-114.5c-3 4.5-3 7.5 1 9C2-103.5 12-101 19-94c11 10 15 24 11 37-5 15-22 24-40 23s-36-16-43-34c-5-14 1-29 9-40 3-4 2-8 0-12-4-4-3-11 2-15 6-6 12-11 20-16 12-8 26-17.5 39-19Z"/>
@@ -267,12 +305,14 @@ const things = {
       <path d="M-42-84c3-6 9-9.5 15.5-9s13 5 16.5 11 5 14.5 2 20.5-9.5 10-15.5 9.5-12-6-15.5-12.5-6-13.5-3-19.5Z" fillOpacity=".28"/>
       </g>
       <path d="M-27-135h.1M6-74h.1M15-58h.1M0-46h.1" stroke="var(--s1)" strokeWidth="4.2"/>
-      <path className="season-drift" d="M-104-50h84c5 0 5-8-1-9-1-8-12-10-16-4-4-11-21-12-25-1-6-5-15-1-15 6-7-2-14 1-17 3-9 0-15 5-10 5ZM4-112h74c5 0 4-7-1-8-1-6-9-7-12-3-3-9-17-10-21-1-5-4-12-1-12 5-6-1-11 0-14 2-8 0-19 5-14 5Z" fill="var(--panel)" stroke="var(--rule)" strokeWidth="1.2" opacity=".9"/>
+      <g fill="var(--panel)" stroke="var(--rule)" strokeWidth="1.2" opacity=".9">
+      <path className="season-drift" d="M-104-50h84c5 0 5-8-1-9-1-8-12-10-16-4-4-11-21-12-25-1-6-5-15-1-15 6-7-2-14 1-17 3-9 0-15 5-10 5Z"/>
+      <path className="season-drift" d="M4-112h74c5 0 4-7-1-8-1-6-9-7-12-3-3-9-17-10-21-1-5-4-12-1-12 5-6-1-11 0-14 2-8 0-19 5-14 5Z"/>
+      </g>
     </Drawing>
   ),
   "hanging-lamp": () => (
-    <Drawing box="-28 0 56 140">
-      <g className="season-glow" fill="var(--s2)" fillOpacity=".4" stroke="none" opacity=".45"><circle cy="88" r="30.2"/><circle cy="88" r="25.4"/><circle cy="88" r="20.5"/></g>
+    <Drawing box="-28 0 56 140" light={[0, 88, 44, "--s2"]}>
       <path d="M0 0v3m0 7v7m0 7v7m0 7v6M0 2c-3.6 0-3.6 9 0 9s3.6-9 0-9m0 14c-3.6 0-3.6 9 0 9s3.6-9 0-9m0 14c-3.6 0-3.6 9 0 9s3.6-9 0-9" strokeWidth="1.5"/>
       <g fill="var(--s1)">
       <path d="M0 43c-7 0-7 11 0 11s7-11 0-11Zm0 2.8c3.2 0 3.2 5.4 0 5.4s-3.2-5.4 0-5.4Z"/>
@@ -317,7 +357,7 @@ const things = {
     <Drawing box="-36 0 72 92">
       <path d="M0 0v34" strokeWidth="1.2"/>
       <path d="M0 80c1.5 5 0 7.5-3 9.7" strokeWidth="4.2"/><path d="M0 80c1.5 5 0 7.5-3 9.7" stroke="var(--s2)" strokeWidth="1.7"/>
-      <g fill="#FBF6EE" stroke="#2B323A" strokeWidth="1.5" className="season-bloom">
+      <g fill="#FBF6EE" stroke="#2B323A" strokeWidth="1.5" className="season-sway">
       <path d="M-6 72c-17-2-25-14-23-27 12 2 22 13 23 27Zm12 0c17-2 25-14 23-27C17 47 7 58 6 72Z"/>
       <path d="M-4 72c-14-8-18-24-12-36C-5 42 1 56-4 72Zm8 0c14-8 18-24 12-36C5 42-1 56 4 72Z"/>
       <path d="M0 72c-13-10-12-28 0-39 12 11 13 29 0 39Z"/>
@@ -336,7 +376,7 @@ const things = {
     <Drawing box="-24 0 48 84">
       <path d="M0 0v32" strokeWidth="1.2"/>
       <path d="M0 73c1.5 4 0 6.5-2.5 8.7" strokeWidth="4.2"/><path d="M0 73c1.5 4 0 6.5-2.5 8.7" stroke="var(--s2)" strokeWidth="1.7"/>
-      <g fill="#FBF6EE" stroke="#2B323A" strokeWidth="1.5" className="season-bloom">
+      <g fill="#FBF6EE" stroke="#2B323A" strokeWidth="1.5" className="season-sway">
       <path d="M0 60c-9-8-8-20 0-29 8 9 9 21 0 29Z"/>
       <path d="M-1 74c-16-4-19-24-9-39 7 8 12 23 9 39Zm2 0c16-4 19-24 9-39-7 8-12 23-9 39Z"/>
       <path d="M0 75c-13-7-13-24 0-35 13 11 13 28 0 35Z"/>
@@ -423,44 +463,9 @@ const things = {
       <path d="M-3.2 15.5c0 2 1.2 3.5 3 3.8" stroke="#FBF6EE" strokeWidth="1.5"/>
     </Drawing>
   ),
-  "spark-1": () => (
-    <Drawing box="-24 0 48 74">
-      <g className="season-burst">
-      <path d="M1.5 39.6q1.2-4.2 2.4-7.2M-1.5 39.6q-1.2-4.2-2.4-7.2M4.1 40.4q3.4-3.5 6.7-5.9M-4.1 40.4q-3.4-3.5-6.7-5.9M5.6 42.8q4.6-1.5 9.3-1.9M-5.6 42.8q-4.6-1.5-9.3-1.9M6.5 45.5q5.4 .8 10.8 2.7M-6.5 45.5q-5.4 .8-10.8 2.7M5.5 48.2q4.6 3 9.1 7.1M-5.5 48.2q-4.6 3-9.1 7.1M3.8 50.8q3.2 5.2 6.3 11.5M-3.8 50.8q-3.2 5.2-6.3 11.5M0 51.7q0 5.9 0 13" stroke="var(--s2)" strokeWidth="1.4"/>
-      <path d="M4.8 30.1h.1M-4.8 30.1h.1M13.5 32.8h.1M-13.5 32.8h.1M18.6 40.8h.1M-18.6 40.8h.1M21.6 49.9h.1M-21.6 49.9h.1M18.3 58.8h.1M-18.3 58.8h.1M12.6 67.5h.1M-12.6 67.5h.1M0 70.5h.1" stroke="var(--s2)" strokeWidth="3.4"/>
-      <path d="M2.8 40q1.4-2.2 2.9-3.9M-2.8 40q-1.4-2.2-2.9-3.9M5.7 41.1q2.9-1.7 5.7-2.8M-5.7 41.1q-2.9-1.7-5.7-2.8M6.4 44.2q3.2-.1 6.3 .3M-6.4 44.2q-3.2-.1-6.3 .3M7 47.3q3.5 1.4 7.1 3.5M-7 47.3q-3.5 1.4-7.1 3.5M4.9 49.8q2.5 2.7 4.9 6M-4.9 49.8q-2.5 2.7-4.9 6M2.2 52.2q1.1 3.9 2.1 8.4M-2.2 52.2q-1.1 3.9-2.1 8.4" stroke="var(--s1)" strokeWidth="1.3"/>
-      </g>
-      <path d="M0 0V45" strokeWidth="1.2"/>
-      <path d="M0 45h.1" strokeWidth="3.6"/>
-    </Drawing>
-  ),
-  "spark-2": () => (
-    <Drawing box="-24 0 48 74">
-      <g className="season-burst season-burst--top">
-      <g stroke="var(--s3)" strokeWidth="1.4">
-        <path d="M3.6 24.6C10 18 21.6 24 21.8 43M-3.6 24.6C-10 18-21.6 24-21.8 43M4 27.4C9 23.4 14.6 30 14.8 50M-4 27.4C-9 23.4-14.6 30-14.8 50M2.6 30.4C5.4 30 7.4 37 7.6 56M-2.6 30.4C-5.4 30-7.4 37-7.6 56"/>
-        <path d="M21.8 47.6v9.5M-21.8 47.6v9.5M14.8 54.6v9.5M-14.8 54.6v9.5M7.6 60.6v9.5M-7.6 60.6v9.5" strokeWidth="2.8" strokeDasharray=".1 4.5"/>
-      </g>
-      <g stroke="var(--s1)" strokeWidth="1.4">
-        <path d="M0 32V50"/>
-        <path d="M0 54.8v9.5" strokeWidth="2.8" strokeDasharray=".1 4.5"/>
-      </g>
-      </g>
-      <path d="M0 0V26" strokeWidth="1.2"/>
-      <path d="M0 26h.1" strokeWidth="3.6"/>
-    </Drawing>
-  ),
-  "spark-3": () => (
-    <Drawing box="-24 0 48 74">
-        <g className="season-burst">
-      <path d="M0 53.8q0 5.9 0 12.4M-5.2 57.8q-1.4 3.1-2.8 6.4M-5.3 51q-4.4 3.5-8.9 7.7M-11.2 49.2q-3 .8-6 1.8M-6.1 45q-5-1.5-10.1-2.2M-7.4 39.4q-2-1.8-4.1-3.4M-1.6 41q-1.3-4.8-2.5-8.9M2.7 36.9q.7-2.5 1.4-4.8M4.3 42.4q3.6-3.6 7.2-6.4M10.5 43.8q2.8-.6 5.7-1M6.4 48.1q5.4 1.1 10.8 2.9M9.2 54.2q2.5 2.2 5 4.5M3 53q2.5 5.2 5 11.2" stroke="var(--s4)" strokeWidth="1.4"/>
-        <path d="M0 71.6h.1M-10 69.1h.1M-17.8 62.3h.1M-21.4 52.6h.1M-20.2 42.3h.1M-14.3 33.8h.1M-5.2 29h.1M5.2 29h.1M14.3 33.8h.1M20.2 42.3h.1M21.4 52.6h.1M17.8 62.3h.1M10 69.1h.1" stroke="var(--s4)" strokeWidth="3.4"/>
-        <path d="M-3.6 63.1h.1M-9.9 59.7h.1M-14 53.8h.1M-14.9 46.7h.1M-12.3 40h.1M-7 35.2h.1M7 35.2h.1M12.3 40h.1M14.9 46.7h.1M14 53.8h.1M9.9 59.7h.1M3.6 63.1h.1" stroke="var(--s1)" strokeWidth="2.2"/>
-      </g>
-      <path d="M0 0V47" strokeWidth="1.2"/>
-        <path d="M0 47h.1" strokeWidth="3.6"/>
-    </Drawing>
-  ),
+  "spark-1": () => firework(16, 36, 3, "--s2", "--s1"),
+  "spark-2": () => firework(14, 32, 16, "--s3", "--s1"),
+  "spark-3": () => firework(18, 33, 2, "--s4", "--s3"),
   "temple-flag": () => (
     <Drawing box="-20 0 40 56">
       <g className="season-wave">
@@ -478,8 +483,7 @@ const things = {
     </Drawing>
   ),
   "torch-bearer": () => (
-    <Drawing box="-20 -93 40 93">
-      <g className="season-glow" fill="var(--s4)" fillOpacity=".4" stroke="none" opacity=".45"><circle cx="-5.5" cy="-79" r="14.6"/><circle cx="-5.5" cy="-79" r="12.2"/><circle cx="-5.5" cy="-79" r="9.9"/></g>
+    <Drawing box="-20 -93 40 93" light={[-5.5, -79, 21, "--s4"]}>
       <path d="M6.5-47l-5 4-5-5" strokeWidth="4.4"/><path d="M6.5-47l-5 4-5-5" stroke="#A4683F" strokeWidth="2"/>
       <path d="M2.5-6v3c-2 0-5 .5-5.5 2.2h9v-5.7m6.5.5 2 2.5L11-1c1.5 1 3.5 0 6.5-2l-1-3m-9-44.5c-1 0-1.5.2-2 .5-3 5-2.5 12-2 18h10c0-6 3-12 1-17-1-1-2-1.3-3.5-1.5m-3.5 0v-1.3c-2 0-3.5-.7-3.3-3.4l-1.5-.6L4.5-59H13c.5 2 0 4-2 6v2.5" fill="#A4683F" strokeWidth="1.5"/>
       <path d="M3-33h11c1 9 3 18 3 26-3.5 1.5-6.5 0-9-.5C5.5-7 1.5-6-.5-7c.5-9 2-17 3.5-26Z" fill="var(--s1)" strokeWidth="1.5"/>
@@ -495,8 +499,7 @@ const things = {
     </Drawing>
   ),
   "tusker": () => (
-    <Drawing box="-85 -150 170 150">
-      <g className="season-glow" fill="var(--s2)" fillOpacity=".4" stroke="none" opacity=".45"><circle cx="11" cy="-125" r="26.9"/><circle cx="11" cy="-125" r="22.6"/><circle cx="11" cy="-125" r="18.2"/></g>
+    <Drawing box="-85 -150 170 150" light={[11, -125, 39, "--s2"]}>
       <path d="M-36-46c-3 14-12 22-14 45h17c0-19 8-29 15-41m72 0c6 16 7 28 5 41h17c-4-13-2-29-6-45" fill="var(--rule)" fillOpacity=".6"/>
       <path d="M-27-46c1 20 1 34-2 45h18c-2-14-1-27 4-41m48 0c2 15-6 26-7 41h18c-2-17 7-27 13-43M-70-60c0 16 3 30 1 43-1 6-4 9-8 9-2 2-1 5 1 5 9 1 15-5 16-15 1-16 2-26 7-34 3 4 9 2 11-2 4-4 8-8 12-10v-30" fill="var(--rule)"/>
       <path d="M-34-100c12-4 28-6 42-6 22 0 42 5 53 18 9 10 13 28 10 47-31 5-71 5-105-1-6-14-6-40 0-58-4-10-11-14-18-10s-10 12-11 20c-4 8-7 18-7 30 0 10 1 18 2 26 5-8 6-28 16-36 5-5 8-14 10-22" fill="var(--s1)"/>
@@ -515,8 +518,7 @@ const things = {
     </Drawing>
   ),
   "vesak-bucket-1": () => (
-    <Drawing box="-17 0 34 66">
-      <g className="season-glow" fill="var(--s3)" fillOpacity=".4" stroke="none" opacity=".45"><circle cy="31" r="18.5"/><circle cy="31" r="15.5"/><circle cy="31" r="12.5"/></g>
+    <Drawing box="-17 0 34 66" light={[0, 31, 36, "--s3"]}>
       <g className="season-tail" strokeWidth="2" strokeLinecap="butt"><path d="M-6 44c-1.4 5 .6 9-.6 14M0 44v20M6 44c1.4 5-.6 9 .6 14" stroke="var(--s4)"/><path d="M-3 44c-1 6 .6 11-.4 17M3 44c1 6-.6 11 .4 17" stroke="var(--s3)"/></g>
       <path d="M0 0V8M-11.5 17.5C-11.5 11.5-6 8 0 8S11.5 11.5 11.5 17.5" strokeWidth="1.2"/>
       <path d="M-11.5 17.5Q0 14 11.5 17.5L13.2 20.3 11.5 23.1 13.2 25.9 11.5 28.7 13.2 31.5 11.5 34.3 13.2 37.1 11.5 39.9 13.2 42.7 11.5 45.5Q0 49.5-11.5 45.5L-13.2 42.7-11.5 39.9-13.2 37.1-11.5 34.3-13.2 31.5-11.5 28.7-13.2 25.9-11.5 23.1-13.2 20.3z" fill="var(--panel)"/>
@@ -526,8 +528,7 @@ const things = {
     </Drawing>
   ),
   "vesak-bucket-2": () => (
-    <Drawing box="-17 0 34 66">
-      <g className="season-glow" fill="var(--s3)" fillOpacity=".4" stroke="none" opacity=".45"><circle cy="31" r="18.5"/><circle cy="31" r="15.5"/><circle cy="31" r="12.5"/></g>
+    <Drawing box="-17 0 34 66" light={[0, 31, 36, "--s3"]}>
       <g className="season-tail" strokeWidth="2" strokeLinecap="butt"><path d="M-6 44c-1.4 5 .6 9-.6 14M0 44v20M6 44c1.4 5-.6 9 .6 14" stroke="var(--s1)"/><path d="M-3 44c-1 6 .6 11-.4 17M3 44c1 6-.6 11 .4 17" stroke="var(--s3)"/></g>
       <path d="M0 0V7.5M-14 18C-13 11-6.5 7.5 0 7.5S13 11 14 18" strokeWidth="1.2"/>
       <path d="M-14.5 18.5Q0 14.5 14.5 18.5L10 45.5Q0 49-10 45.5z" fill="var(--panel)"/>
@@ -538,13 +539,11 @@ const things = {
     </Drawing>
   ),
   "vesak-lantern-1": () => (
-    <Drawing box="-42 0 84 170">
-        <g className="season-glow" fill="var(--s3)" fillOpacity=".4" stroke="none" opacity=".45"><circle cy="58" r="44.8"/><circle cy="58" r="37.6"/><circle cy="58" r="30.4"/></g>
+    <Drawing box="-42 0 84 170" light={[0, 58, 65, "--s3"]} turns>
         <g className="season-tail" strokeWidth="3.2" strokeLinecap="butt">
           <path d="M-12.9 82c-3.1 20-.1 37-2.4 60M-4.3 82c-2.1 25 .9 47-.8 76M4.3 82c-1.1 25 1.9 47 .8 75M12.9 82c-.1 20 2.9 38 2.4 62" stroke="var(--s1)"/>
           <path d="M-8.6 82c-2.6 23 .4 43-1.6 69M0 82c-1.6 27 1.4 51 0 82M8.6 82c-.6 23 2.4 43 1.6 70" stroke="var(--s3)"/>
         </g>
-        <g className="season-turn">
       <path d="M-24.1 30.8L0 11V0M0 11L24.1 33.8" strokeWidth="1.2"/>
         <path d="M-33.8 60.2l9.7-29.4 33.8-2.3 14.4 5.3 9.7 22-9.7 29.4-33.8 2.3-14.4-5.3z" fill="var(--panel)"/>
         <g stroke="none">
@@ -559,17 +558,14 @@ const things = {
           <path d="M-34.8 62.2v20M34.8 57.8v20" stroke="var(--s3)"/>
         </g>
         <path d="M-33.8 60.2h.1M33.8 55.8h.1" strokeWidth="4.4"/>
-      </g>
     </Drawing>
   ),
   "vesak-lantern-2": () => (
-    <Drawing box="-42 0 84 170">
-        <g className="season-glow" fill="var(--s3)" fillOpacity=".4" stroke="none" opacity=".45"><circle cy="58" r="44.8"/><circle cy="58" r="37.6"/><circle cy="58" r="30.4"/></g>
+    <Drawing box="-42 0 84 170" light={[0, 58, 65, "--s3"]} turns>
         <g className="season-tail" strokeWidth="3.2" strokeLinecap="butt">
           <path d="M-12.9 82c-3.1 20-.1 37-2.4 60M-4.3 82c-2.1 25 .9 47-.8 76M4.3 82c-1.1 25 1.9 47 .8 75M12.9 82c-.1 20 2.9 38 2.4 62" stroke="var(--s2)"/>
           <path d="M-8.6 82c-2.6 23 .4 43-1.6 69M0 82c-1.6 27 1.4 51 0 82M8.6 82c-.6 23 2.4 43 1.6 70" stroke="var(--s4)"/>
         </g>
-        <g className="season-turn">
       <path d="M-24.1 33.8L0 11V0M0 11L24.1 30.8" strokeWidth="1.2"/>
         <path d="M-33.8 55.8l9.7-22 14.4-5.3 33.8 2.3 9.7 29.4-9.7 22-14.4 5.3-33.8-2.3z" fill="var(--panel)"/>
         <g stroke="none">
@@ -584,7 +580,6 @@ const things = {
           <path d="M-34.8 57.8v20M34.8 62.2v20" stroke="var(--s4)"/>
         </g>
         <path d="M-33.8 55.8h.1M33.8 60.2h.1" strokeWidth="4.4"/>
-      </g>
     </Drawing>
   ),
   "year-card": (digit?: string) => (
@@ -596,6 +591,64 @@ const things = {
       <text className="season-digit season-flip" x="0" y="60.6" textAnchor="middle" stroke="none" fill="currentColor" fontSize="36" fontWeight="900">{digit}</text>
       <path d="M-16 49H16" stroke="var(--panel)" strokeWidth="1.6" strokeLinecap="butt"/>
       <path d="M-17 49h3.6M17 49h-3.6" strokeWidth="1.2"/>
+    </Drawing>
+  ),
+  /* Whole and in its true shape and colours. Twelve strips of cloth and twelve soft
+     shadows on them move one after the other, so the flag waves (globals.css). */
+  "national-flag": () => (
+    <span className="season__body season-flag" style={{ "--h": 7, "--feet": "0em" } as CSSProperties}>
+      {Array.from({ length: 24 }, (_, n) => <i key={n} style={{ "--n": n % 12 } as CSSProperties}/>)}
+    </span>
+  ),
+  /* Which Independence Day it is, on a board in two colours of the flag */
+  "count": () => (
+    <Drawing box="-28 0 56 58">
+      <path d="M-20 17 0 0 20 17" strokeWidth="1.2"/>
+      <path d="M-26 17H26V56H-26z" fill="#8D153A"/>
+      <path d="M-22.5 20.5H22.5V52.5H-22.5z" stroke="#FFBE29" strokeWidth="1.2"/>
+      <text className="season-digit" x="0" y="45" textAnchor="middle" stroke="none" fill="#FFBE29" fontSize="23" fontWeight="900">
+        {independence.count}
+        <tspan dy="-8" fontSize="10.5" fontWeight="600">{independence.ending}</tspan>
+      </text>
+    </Drawing>
+  ),
+  "water-lily": () => (
+    <Drawing box="-18 0 36 58">
+      <path d="M0 0V26" strokeWidth="1.2"/>
+      <g transform="translate(0 40)">{lily}</g>
+    </Drawing>
+  ),
+  "lily": () => <Drawing box="-18 -18 36 36">{lily}</Drawing>,
+  "snow": () => dot("--snow"),
+  "snowflake-1": () => snowflake("M0 0V-14M-4-12.5 0-8.5 4-12.5M-3-7.5 0-4.5 3-7.5"),
+  "snowflake-2": () => snowflake("M0 0V-13M0-9.5-3.4-13M0-9.5 3.4-13M-2.7-4.7H2.7M0-4.7-4.6-8M0-4.7 4.6-8"),
+  "ember": () => dot("--s4"),
+  "gold-dust": () => dot("--s2"),
+  "firefly": () => <i className="fall-dot fall-firefly"/>,
+  "rain": () => <i className="fall-rain"/>,
+  "petal-1": () => petal("--s1"),
+  "petal-2": () => petal("--s2"),
+  "paper-1": () => paper("--s1"),
+  "paper-2": () => paper("--s2"),
+  "paper-3": () => paper("--s3"),
+  "paper-4": () => paper("--s4"),
+  "small-star": () => (
+    <Drawing box="-10 -10 20 20">
+      <path d="M0-9Q1.3-1.3 9 0 1.3 1.3 0 9-1.3 1.3-9 0-1.3-1.3 0-9z" fill="var(--s2)" stroke="none"/>
+    </Drawing>
+  ),
+  /* The white temple flower with the yellow heart */
+  "araliya": () => (
+    <Drawing box="-17 -17 34 34">
+      <g fill="#FBF6EE" strokeWidth="1.1">{ring(5, "M0 0C-8-3-9-12-3-15.5 4-16 7-8 0 0z")}</g>
+      <g fill="#F2B418" stroke="none">{ring(5, "M0 0C-4-2-4-6-1.5-8 2-8 3-4 0 0z")}</g>
+    </Drawing>
+  ),
+  "marigold": () => (
+    <Drawing box="-13 -13 26 26">
+      <circle r="8.6" stroke="var(--s1)" strokeWidth="7" strokeDasharray="0 6.75"/>
+      <circle r="4.6" stroke="var(--s2)" strokeWidth="6" strokeDasharray="0 4.82"/>
+      <circle r="2.4" fill="var(--s1)" stroke="none"/>
     </Drawing>
   ),
 } satisfies Record<string, (digit?: string) => ReactNode>;

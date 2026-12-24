@@ -7,7 +7,6 @@ import { Preloader } from "@/components/Preloader";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { CustomCursor } from "@/components/CustomCursor";
 import { ScrollProgress } from "@/components/ScrollProgress";
-import { SeasonButtons } from "@/components/SeasonButtons";
 import { AuroraBackground } from "@/components/AuroraBackground";
 import { site } from "@/data/site";
 import { getHolidays } from "@/lib/holidays";
@@ -56,6 +55,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     creator: "@DeegayuA",
   },
+  // The page has its own dark theme. This asks the Dark Reader extension to leave
+  // the colours alone, otherwise it paints the festival lights white.
+  other: { "darkreader-lock": "true" },
   robots: {
     index: true,
     follow: true,
@@ -97,7 +99,9 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html:
               // navigator.webdriver: crawlers/AI agents skip the veil entirely
-              'try{if(!navigator.webdriver&&!sessionStorage.getItem("dw-preloaded")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="1"}catch(e){}' +
+              // The visitor turned animations off on an earlier visit (lib/still.ts)
+              'try{if(localStorage.getItem("animations-off"))document.documentElement.dataset.still=""}catch(e){}' +
+              'try{if(!("still"in document.documentElement.dataset)&&!navigator.webdriver&&!sessionStorage.getItem("dw-preloaded")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="1"}catch(e){}' +
               // No quality tier after 8 s means that the page's code never started
               'setTimeout(function(){var d=document.documentElement.dataset;d.quality||(d.plain="1")},8000);' +
               // Sri Lankan festival look of the day
@@ -125,7 +129,6 @@ export default async function RootLayout({
             {children}
           </main>
           <Footer />
-          {process.env.NODE_ENV === "development" && <SeasonButtons />}
         </Providers>
       </body>
     </html>
