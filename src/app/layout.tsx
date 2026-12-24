@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Kanit, Noto_Sans_Sinhala } from "next/font/google";
+import localFont from "next/font/local";
 import { Providers } from "@/components/Providers";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -14,17 +14,29 @@ import { seasonScript, seasonWindows } from "@/lib/season";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 import "./globals.css";
 
-const kanit = Kanit({
+/* The font files are part of the project. With next/font/google a build failed
+   whenever Google's font server did not answer. Basic Latin and Sinhala only. */
+const kanit = localFont({
   variable: "--font-kanit",
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-  subsets: ["latin"],
+  src: [
+    { path: "./fonts/kanit-300.woff2", weight: "300" },
+    { path: "./fonts/kanit-400.woff2", weight: "400" },
+    { path: "./fonts/kanit-500.woff2", weight: "500" },
+    { path: "./fonts/kanit-600.woff2", weight: "600" },
+    { path: "./fonts/kanit-700.woff2", weight: "700" },
+    { path: "./fonts/kanit-800.woff2", weight: "800" },
+    { path: "./fonts/kanit-900.woff2", weight: "900" },
+  ],
   display: "swap",
 });
 
-const notoSinhala = Noto_Sans_Sinhala({
+const notoSinhala = localFont({
   variable: "--font-sinhala",
-  weight: ["700", "900"],
-  subsets: ["sinhala"],
+  src: "./fonts/noto-sans-sinhala.woff2",
+  weight: "700 900",
+  declarations: [
+    { prop: "unicode-range", value: "U+964-965, U+D81-DF4, U+1CF2, U+200C-200D, U+25CC, U+111E1-111F4" },
+  ],
   display: "swap",
 });
 

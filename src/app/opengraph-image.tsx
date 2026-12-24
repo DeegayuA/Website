@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/data/site";
 
@@ -5,25 +7,9 @@ export const alt = `${site.name}, AI + industrial IoT engineer in Sri Lanka`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Kanit 900 TTF resolved through the Google Fonts CSS API at build time.
-    Fails soft — the card renders in the system font if the fetch dies. */
-async function loadKanit(): Promise<ArrayBuffer | null> {
-  try {
-    const css = await fetch(
-      "https://fonts.googleapis.com/css2?family=Kanit:wght@900&display=swap",
-      // Plain UA → Google serves TTF URLs instead of woff2 (satori needs TTF/OTF)
-      { headers: { "User-Agent": "Mozilla/5.0" } },
-    ).then((r) => r.text());
-    const url = css.match(/src: url\((.+?)\)/)?.[1];
-    if (!url) return null;
-    return await fetch(url).then((r) => r.arrayBuffer());
-  } catch {
-    return null;
-  }
-}
-
 export default async function OpenGraphImage() {
-  const kanit = await loadKanit();
+  // ImageResponse cannot read woff2, so this weight is there as TTF too
+  const kanit = await readFile(join(process.cwd(), "src/app/fonts/kanit-900.ttf"));
 
   return new ImageResponse(
     (
@@ -37,7 +23,7 @@ export default async function OpenGraphImage() {
           padding: "64px 80px",
           background: "#0C0C0C",
           color: "#D7E2EA",
-          fontFamily: kanit ? "Kanit" : "sans-serif",
+          fontFamily: "Kanit",
         }}
       >
         {/* The site's single accent moment, echoed as a top hairline */}
@@ -122,9 +108,7 @@ export default async function OpenGraphImage() {
     ),
     {
       ...size,
-      fonts: kanit
-        ? [{ name: "Kanit", data: kanit, style: "normal" as const, weight: 900 as const }]
-        : undefined,
+      fonts: [{ name: "Kanit", data: kanit, style: "normal", weight: 900 }],
     },
   );
 }
