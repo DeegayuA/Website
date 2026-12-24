@@ -97,10 +97,12 @@ const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long
 /** One square for every public holiday of the last 12 months, gold if there was work on GitHub */
 function Holidays({ recent }: { recent: ContributionSpan }) {
   const first = Date.parse(recent.start);
-  const days = Object.entries(recent.holidays).map(([date, name]) => {
-    const time = Date.parse(date);
-    return { time, name, active: Boolean(recent.days[(time - first) / DAY_MS]) };
-  });
+  const days = Object.entries(recent.holidays)
+    .map(([date, name]) => {
+      const time = Date.parse(date);
+      return { time, name, count: recent.days[(time - first) / DAY_MS] };
+    })
+    .filter(({ count }) => count !== null); // days still to come
   const sundays = recent.days.filter((n, i) => n && new Date(first + i * DAY_MS).getUTCDay() === 0).length;
 
   return (
@@ -111,11 +113,11 @@ function Holidays({ recent }: { recent: ContributionSpan }) {
         className="grid grid-cols-[repeat(var(--half),minmax(0,1.25rem))] gap-2 lg:flex"
         style={{ "--half": Math.ceil(days.length / 2) } as React.CSSProperties}
       >
-        {days.map(({ time, name, active }) => (
+        {days.map(({ time, name, count }) => (
           <span
             key={time}
-            title={`${name}, ${longDate.format(time)}${active ? ": active" : ""}`}
-            data-active={active ? "" : undefined}
+            title={`${name}, ${longDate.format(time)}${count ? ": active" : ""}`}
+            data-active={count ? "" : undefined}
             className="day-holiday aspect-square rounded-[5px] lg:w-5"
           />
         ))}
@@ -123,7 +125,7 @@ function Holidays({ recent }: { recent: ContributionSpan }) {
       <p className="mt-6 max-w-3xl text-pretty text-xl font-light leading-relaxed sm:text-2xl">
         I also like the work. In the last 12 months I was active on GitHub on{" "}
         <strong className="whitespace-nowrap font-bold">
-          {days.filter((d) => d.active).length} of {days.length} public holidays
+          {days.filter((d) => d.count).length} of {days.length} public holidays
         </strong>{" "}
         in Sri Lanka and on{" "}
         <strong className="whitespace-nowrap font-bold">{sundays} Sundays</strong>.

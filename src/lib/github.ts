@@ -10,6 +10,7 @@
  */
 
 import { getHolidays } from "./holidays";
+import { LK_OFFSET_MS } from "./season";
 
 /* 6h — fresh enough to track active development on every repo (owned,
    contributed, open source) without any per-repo webhook setup. */
@@ -77,7 +78,8 @@ export async function getUserContributions(
   login: string,
 ): Promise<ContributionSpan[] | null> {
   if (!process.env.GITHUB_TOKEN) return null;
-  const today = new Date().toISOString().slice(0, 10);
+  // GitHub counts a commit on the day it has where it was made: in Sri Lanka
+  const today = new Date(Date.now() + LK_OFFSET_MS).toISOString().slice(0, 10);
   const years: number[] = [];
   for (let y = Number(today.slice(0, 4)); y >= FIRST_YEAR; y--) years.push(y);
   const calendar = `{ contributionCalendar {
