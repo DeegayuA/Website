@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, type Variants } from "motion/react";
-import { projects, categories, type Category } from "@/data/projects";
+import { cardId, projects, categories, type Category } from "@/data/projects";
 import type { RepoActivity } from "@/lib/github";
 import { ProjectCard } from "./ProjectCard";
 import { Section } from "./Section";
@@ -126,7 +126,9 @@ export function Projects({
         {visible.map((project, i) => (
           <motion.li
             key={project.title}
-            variants={cell}
+            id={cardId(project)}
+            // The cards of the closed part stand still: a link to one of them finds its final place
+            variants={i < DESKTOP_LIMIT ? cell : undefined}
             className={cn(
               "min-w-0",
               tileClass(i),

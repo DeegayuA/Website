@@ -303,7 +303,7 @@ export default async function CaseStudyPage({
               <p className="mt-4 text-pretty leading-relaxed text-muted">{guide.intro}</p>
               <div className="mt-6 divide-y divide-line border-y border-line">
                 {guide.sections.map((part, i) => (
-                  <details key={part.title} name="guide" open={i === 0} className="group/part">
+                  <details key={part.title} id={`guide-${i + 1}`} name="guide" open={i === 0} className="group/part">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold leading-snug [&::-webkit-details-marker]:hidden">
                       {part.title}
                       <ChevronDown

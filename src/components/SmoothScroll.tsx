@@ -22,7 +22,8 @@ export function SmoothScroll() {
       // Nav links are "/#section" so they also work from sub-pages; match
       // both forms and only intercept when the anchor targets THIS page
       const anchor = (e.target as HTMLElement).closest?.('a[href*="#"]');
-      if (!anchor) return;
+      // The search closes before it scrolls
+      if (!anchor || anchor.closest("dialog")) return;
       const href = anchor.getAttribute("href")!;
       const [path, id] = href.split("#");
       if (!id) return;

@@ -38,7 +38,7 @@ export const metadata = {
 };
 
 /** The freelance services as search engines read them. Keep the names in
-    step with the list in components/Services.tsx. */
+    step with the list in data/services.ts. */
 const services = [
   {
     name: "Control-room screens (SCADA) for plants and microgrids",

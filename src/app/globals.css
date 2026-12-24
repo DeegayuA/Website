@@ -477,6 +477,9 @@ html.cursor-none dialog,
 html.cursor-none dialog * {
   cursor: auto;
 }
+html.cursor-none dialog :is(a, button) {
+  cursor: pointer;
+}
 
 /* The page's own code did not start (old browser, blocked or broken download):
    show everything that waits for its entrance. Set by the script in layout.tsx. */

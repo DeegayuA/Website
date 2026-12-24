@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { nav, site } from "@/data/site";
 import { AnimationToggle } from "./AnimationToggle";
+import { Search } from "./Search";
 import { ThemeToggle } from "./ThemeToggle";
 import { cn } from "@/lib/utils";
 import { usePreloadGate } from "@/lib/preload";
@@ -78,7 +79,7 @@ export function Navbar() {
         >
           <Link
             href="/#home"
-            // The narrowest phones need the room for the animation button
+            // The narrowest phones need the room for the buttons
             className="group flex items-center gap-2.5 font-black uppercase tracking-tight text-foreground max-[22.4rem]:hidden"
             style={{ fontFamily: "var(--font-sinhala), var(--font-kanit), sans-serif" }}
           >
@@ -104,8 +105,12 @@ export function Navbar() {
               return (
                 <li
                   key={item.href}
-                  /* Five links only fit on one line from lg up */
-                  className={cn(item.href === "/#how-i-work" && "hidden lg:block")}
+                  className={cn(
+                    // Five links only fit on one line from lg up
+                    item.href === "/#how-i-work" && "hidden lg:block",
+                    // The narrowest phones need the room. About comes right below the hero.
+                    item.href === "/#about" && "max-[23.4rem]:hidden",
+                  )}
                 >
                   <Link
                     href={item.href}
@@ -127,6 +132,7 @@ export function Navbar() {
           </ul>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <Search />
             <AnimationToggle />
             <ThemeToggle />
           </div>

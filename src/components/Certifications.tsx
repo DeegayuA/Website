@@ -1,10 +1,11 @@
 "use client";
 
-import { certifications, type Certification } from "@/data/certifications";
+import { certifications, certTitle, type Certification } from "@/data/certifications";
 import { competitions, publications, scholarUrl } from "@/data/recognition";
 import { FadeIn } from "./FadeIn";
 import { BrandIcon } from "./BrandIcon";
 import { ParallaxDrift } from "./ParallaxDrift";
+import { slug } from "@/lib/utils";
 
 /* Group by issuer, preserving data order (newest cert first) both for the
    group sequence and the rows inside each group. */
@@ -21,11 +22,6 @@ function groupByIssuer(certs: Certification[]) {
 /* "Amazon Web Services (AWS)" → "AWS" for the card header */
 const shortIssuer = (issuer: string) =>
   /\(([^)]+)\)/.exec(issuer)?.[1] ?? issuer;
-
-/* Repeating the program prefix on every AWS row is what made the list read
-   as clutter — the card header already says who issued it. */
-const displayTitle = (title: string) =>
-  title.replace(/^AWS Academy Graduate - (AWS Academy )?/, "");
 
 const stripIssued = (issued: string) => issued.replace(/^Issued\s+/i, "");
 
@@ -81,9 +77,9 @@ export function Certifications() {
               {/* Credential rows */}
               <ul className="mt-4 flex-1 divide-y divide-[var(--line)]">
                 {group.items.map((cert) => (
-                  <li key={cert.title} className="py-3.5 first:pt-2 last:pb-0">
+                  <li key={cert.title} id={slug(cert.title)} className="scroll-mt-8 py-3.5 first:pt-2 last:pb-0">
                     <p className="text-sm font-medium leading-snug sm:text-[15px]">
-                      {displayTitle(cert.title)}
+                      {certTitle(cert.title)}
                     </p>
                     <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-muted">
                       {stripIssued(cert.issued)}
@@ -103,7 +99,7 @@ export function Certifications() {
           <h3 className="font-display text-xl font-bold sm:text-2xl">Competitions</h3>
           <ul className="mt-4 divide-y divide-[var(--line)] border-t border-[var(--line)]">
             {competitions.map((c) => (
-              <li key={c.event} className="py-4">
+              <li key={c.event} id={slug(c.event)} className="scroll-mt-8 py-4">
                 <p className="font-medium leading-snug">
                   {c.result}, {c.event}
                 </p>
@@ -128,7 +124,7 @@ export function Certifications() {
           </div>
           <ul className="mt-4 divide-y divide-[var(--line)] border-t border-[var(--line)]">
             {publications.map((p) => (
-              <li key={p.title} className="py-4">
+              <li key={p.title} id={slug(p.title)} className="scroll-mt-8 py-4">
                 <p className="font-medium leading-snug">{p.title}</p>
                 <p className="mt-1 text-sm font-light leading-relaxed text-muted">
                   {p.venue}

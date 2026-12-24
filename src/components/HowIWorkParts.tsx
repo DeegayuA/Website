@@ -99,7 +99,8 @@ function Panel({ id, open, children }: { id: string; open: boolean; children: Re
       id={id}
       data-open={open}
       data-seen={seen}
-      className="how-panel py-5 max-lg:data-[open=false]:hidden lg:col-start-2 lg:row-span-full lg:py-0 lg:data-[open=false]:invisible"
+      // A link to the panel leaves room for its claim above it
+      className="how-panel py-5 max-lg:scroll-mt-28 max-lg:data-[open=false]:hidden lg:col-start-2 lg:row-span-full lg:py-0 lg:data-[open=false]:invisible"
     >
       {children}
     </div>

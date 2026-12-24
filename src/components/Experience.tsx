@@ -3,6 +3,7 @@ import { Code2 } from "lucide-react";
 import { work, education, type TimelineEntry } from "@/data/experience";
 import { FadeIn } from "./FadeIn";
 import { ParallaxDrift } from "./ParallaxDrift";
+import { slug } from "@/lib/utils";
 
 /* "Sep 2025 — Present" → "1 yr 0 mos" (LinkedIn-style duration). Only the server
    may work this out: in the browser the month can be another one than in the
@@ -66,7 +67,8 @@ function EntryRow({
         )}
       </span>
 
-      <div className="pb-10 sm:pb-12">
+      {/* The margin makes up for the entrance, which ends 30 px higher */}
+      <div id={slug(entry.title)} className="scroll-mt-8 pb-10 sm:pb-12">
         <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
           {number}
         </p>
