@@ -1206,6 +1206,24 @@ html.lenis {
     animation-timing-function: ease-in-out;
   }
 
+  /* The line under the open claim fills while its panel is on the screen. It
+     waits while the pointer is on the text or the keyboard is in the list. */
+  .how-line {
+    animation: how-line linear both paused;
+  }
+  /* :where() makes this rule weaker than the two below */
+  :where(h4:has(+ .how-panel[data-seen="true"])) .how-line {
+    animation-play-state: running;
+  }
+  .how-list:has(:focus-visible) .how-line {
+    animation-play-state: paused;
+  }
+  @media (hover: hover) {
+    .how-list:has(p:hover, a:hover) .how-line {
+      animation-play-state: paused;
+    }
+  }
+
   /* The others move only while their panel is open */
   .how-panel[data-open="true"] {
     animation: how-panel 0.45s ease-out;
@@ -1224,6 +1242,11 @@ html.lenis {
   }
 }
 
+@keyframes how-line {
+  from {
+    scale: 0 1;
+  }
+}
 @keyframes how-panel {
   from {
     opacity: 0;

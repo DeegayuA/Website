@@ -106,11 +106,11 @@ function Holidays({ recent }: { recent: ContributionSpan }) {
   const sundays = recent.days.filter((n, i) => n && new Date(first + i * DAY_MS).getUTCDay() === 0).length;
 
   return (
-    <div className="mt-14 sm:mt-16">
+    <div className="mt-8 sm:mt-10">
       <div
         aria-hidden="true"
         // Two rows of the same length on phones and tablets
-        className="grid grid-cols-[repeat(var(--half),minmax(0,1.25rem))] gap-2 lg:flex"
+        className="grid grid-cols-[repeat(var(--half),minmax(0,0.875rem))] gap-1.5 lg:flex"
         style={{ "--half": Math.ceil(days.length / 2) } as React.CSSProperties}
       >
         {days.map(({ time, name, count }) => (
@@ -118,21 +118,21 @@ function Holidays({ recent }: { recent: ContributionSpan }) {
             key={time}
             title={`${name}, ${longDate.format(time)}${count ? ": active" : ""}`}
             data-active={count ? "" : undefined}
-            className="day-holiday aspect-square rounded-[5px] lg:w-5"
+            className="day-holiday aspect-square rounded lg:w-3.5"
           />
         ))}
       </div>
-      <p className="mt-6 max-w-3xl text-pretty text-xl font-light leading-relaxed sm:text-2xl">
+      <p className="mt-3 text-pretty font-light leading-relaxed text-muted">
         I also like the work. In the last 12 months I was active on GitHub on{" "}
-        <strong className="whitespace-nowrap font-bold">
+        <strong className="whitespace-nowrap font-medium text-foreground">
           {days.filter((d) => d.count).length} of {days.length} public holidays
         </strong>{" "}
         in Sri Lanka and on{" "}
-        <strong className="whitespace-nowrap font-bold">{sundays} Sundays</strong>.
+        <strong className="whitespace-nowrap font-medium text-foreground">{sundays} Sundays</strong>.{" "}
+        <Link href="/#github-calendar" className={`text-foreground ${linkClass}`}>
+          See the calendar
+        </Link>
       </p>
-      <Link href="/#github-calendar" className={`mt-2 ${linkClass}`}>
-        See the calendar
-      </Link>
     </div>
   );
 }
@@ -202,6 +202,7 @@ export function HowIWork({ recent }: { recent?: ContributionSpan }) {
           <Explorer
             items={claims.map(({ claim, drawing, body, link }) => ({
               claim,
+              seconds: Math.round(body.split(" ").length / 4), // 240 words a minute
               panel: (
                 <div className="flex flex-col gap-6 rounded-[28px] bg-panel p-6 ring-1 ring-line sm:p-9 lg:h-full lg:rounded-[40px]">
                   <div className="flex grow items-center">{drawing}</div>
