@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { caseStudies, getCaseStudy, type CaseStudy } from "@/data/caseStudies";
+import { gallery } from "@/data/gallery";
+import { guides } from "@/data/guides";
 import { imageAlt, projects, type Project } from "@/data/projects";
 import { site } from "@/data/site";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/lib/seo";
 import { CommitMap } from "@/components/CommitMap";
 import { CaseStudyNav } from "@/components/CaseStudyNav";
+import { FigureButton, Gallery } from "@/components/Gallery";
 import { BrandIcon, hasBrandIcon } from "@/components/BrandIcon";
 import { SocialIcon } from "@/components/SocialIcon";
 
@@ -28,10 +30,6 @@ export const revalidate = 21600;
 
 const fmtMonth = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric" });
-
-/* Pushed within the last 90 days (evaluated at ISR render, 6h cadence). */
-const isActive = (lastPush: string | null) =>
-  !!lastPush && Date.now() - new Date(lastPush).getTime() < 90 * 86_400_000;
 
 export function generateStaticParams() {
   return caseStudies.map(({ slug }) => ({ slug }));
@@ -96,6 +94,8 @@ export default async function CaseStudyPage({
   const project = projects.find((p) => p.title === study.projectTitle);
   if (!project) notFound();
   const cover = coverFigure(study, project);
+  const pictures = gallery[study.projectTitle];
+  const guide = guides[slug];
 
   const repo = githubRepoFromLinks(project.links);
   const activity: RepoActivity | null = repo ? await getRepoActivity(repo) : null;
@@ -114,6 +114,7 @@ export default async function CaseStudyPage({
       label: chapter.title.split(/[—:,]/)[0].trim(),
     })),
     ...(study.decisions ? [{ id: "decisions", label: "Decisions" }] : []),
+    ...(guide ? [{ id: "guide", label: "User guide" }] : []),
     { id: "stack", label: "Stack" },
     ...(study.roadmap ? [{ id: "roadmap", label: "Roadmap" }] : []),
     ...(hasStatus ? [{ id: "outcomes", label: statusTitle }] : []),
@@ -205,14 +206,18 @@ export default async function CaseStudyPage({
 
       {/* ── Hero screenshot ──────────────────────────────────── */}
       <figure className="mt-10 sm:mt-14">
-        <Image
-          src={project.image}
-          alt={cover?.alt ?? imageAlt(project)}
-          width={cover?.width ?? project.imageSize?.width ?? 1600}
-          height={cover?.height ?? project.imageSize?.height ?? 900}
-          priority
+        <FigureButton
+          picture={
+            cover ?? {
+              src: project.image,
+              alt: imageAlt(project),
+              width: project.imageSize?.width ?? 1600,
+              height: project.imageSize?.height ?? 900,
+            }
+          }
+          fetchPriority="high"
           sizes="(max-width: 1152px) 100vw, 1152px"
-          className="h-auto w-full rounded-[1.6rem] ring-1 ring-[var(--line)]"
+          className="rounded-[1.6rem]"
         />
         {cover && (
           <figcaption className="mt-3 text-sm leading-relaxed text-muted">
@@ -221,12 +226,14 @@ export default async function CaseStudyPage({
         )}
       </figure>
 
+      {pictures && <Gallery pictures={pictures} />}
+
       {/* ── Body: chapter rail + prose ───────────────────────── */}
       <div className="mt-12 grid gap-10 sm:mt-16 lg:grid-cols-[13rem_1fr] lg:gap-16">
         <CaseStudyNav items={navItems} />
 
         <div className="min-w-0 max-w-3xl">
-          <section id="context" className="scroll-mt-28">
+          <section id="context" className="scroll-mt-6">
             <h2 className="font-display text-2xl font-bold sm:text-3xl">
               Context
             </h2>
@@ -242,7 +249,7 @@ export default async function CaseStudyPage({
             <section
               key={chapter.title}
               id={`chapter-${i + 1}`}
-              className="mt-14 scroll-mt-28"
+              className="mt-14 scroll-mt-6"
             >
               <p className="label uppercase tracking-widest text-muted">
                 {String(i + 1).padStart(2, "0")}
@@ -255,13 +262,10 @@ export default async function CaseStudyPage({
               </p>
               {chapter.figure && chapter.figure !== cover && (
                 <figure className="mt-6">
-                  <Image
-                    src={chapter.figure.src}
-                    alt={chapter.figure.alt}
-                    width={chapter.figure.width}
-                    height={chapter.figure.height}
+                  <FigureButton
+                    picture={chapter.figure}
                     sizes="(max-width: 1024px) 100vw, 768px"
-                    className="h-auto w-full rounded-2xl ring-1 ring-[var(--line)]"
+                    className="rounded-2xl"
                   />
                   <figcaption className="mt-3 text-sm leading-relaxed text-muted">
                     {chapter.figure.caption}
@@ -272,7 +276,7 @@ export default async function CaseStudyPage({
           ))}
 
           {study.decisions && (
-            <section id="decisions" className="mt-14 scroll-mt-28">
+            <section id="decisions" className="mt-14 scroll-mt-6">
               <h2 className="font-display text-2xl font-bold sm:text-3xl">
                 Decisions that mattered
               </h2>
@@ -291,7 +295,54 @@ export default async function CaseStudyPage({
             </section>
           )}
 
-          <section id="stack" className="mt-14 scroll-mt-28">
+          {guide && (
+            <section id="guide" className="mt-14 scroll-mt-6">
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">
+                User guide, short version
+              </h2>
+              <p className="mt-4 text-pretty leading-relaxed text-muted">{guide.intro}</p>
+              <div className="mt-6 divide-y divide-line border-y border-line">
+                {guide.sections.map((part, i) => (
+                  <details key={part.title} name="guide" open={i === 0} className="group/part">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold leading-snug [&::-webkit-details-marker]:hidden">
+                      {part.title}
+                      <ChevronDown
+                        size={18}
+                        aria-hidden="true"
+                        className="shrink-0 text-muted transition-[rotate] duration-200 group-open/part:rotate-180"
+                      />
+                    </summary>
+                    <p className="pb-5 text-pretty leading-relaxed text-muted">{part.body}</p>
+                  </details>
+                ))}
+              </div>
+              <h3 className="mt-8 font-semibold">
+                Some of the {guide.allChapters} chapters in the full guide
+              </h3>
+              <p className="mt-2 text-pretty text-sm leading-relaxed text-muted">
+                {guide.chapters.join(", ")}.
+              </p>
+              <h3 className="mt-8 font-semibold">Links</h3>
+              <ul className="mt-3 space-y-4">
+                {guide.links.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-baseline gap-1.5 font-medium underline decoration-line underline-offset-4 transition-colors hover:decoration-current"
+                    >
+                      {link.label}
+                      <ArrowUpRight size={14} aria-hidden="true" className="shrink-0 self-center" />
+                    </a>
+                    <p className="mt-1 text-sm leading-relaxed text-muted">{link.note}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section id="stack" className="mt-14 scroll-mt-6">
             <h2 className="font-display text-2xl font-bold sm:text-3xl">
               Stack &amp; architecture
             </h2>
@@ -323,9 +374,9 @@ export default async function CaseStudyPage({
           </section>
 
           {study.roadmap && (
-            <section id="roadmap" className="mt-14 scroll-mt-28">
+            <section id="roadmap" className="mt-14 scroll-mt-6">
               <h2 className="font-display text-2xl font-bold sm:text-3xl">
-                What&apos;s next
+                What comes next
               </h2>
               <ol className="mt-5 space-y-6">
                 {study.roadmap.map((milestone, i) => (
@@ -346,7 +397,7 @@ export default async function CaseStudyPage({
           )}
 
           {hasStatus && (
-          <section id="outcomes" className="mt-14 scroll-mt-28">
+          <section id="outcomes" className="mt-14 scroll-mt-6">
             <h2 className="font-display text-2xl font-bold sm:text-3xl">
               {statusTitle}
             </h2>
@@ -355,7 +406,7 @@ export default async function CaseStudyPage({
               {activity && (
                 <>
                   {/* Repo vitals */}
-                  <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+                  <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
                     <div>
                       <dt className="font-mono text-[10px] uppercase tracking-wider text-muted">
                         Commits
@@ -378,24 +429,6 @@ export default async function CaseStudyPage({
                       </dt>
                       <dd className="mt-1 font-display text-2xl font-black leading-none sm:text-3xl">
                         {activity.lastPush ? fmtMonth(activity.lastPush) : "—"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-wider text-muted">
-                        Status
-                      </dt>
-                      <dd className="mt-2 flex items-center gap-2 text-sm font-semibold">
-                        <span
-                          aria-hidden="true"
-                          className={
-                            isActive(activity.lastPush)
-                              ? "h-2 w-2 rounded-full bg-emerald-500"
-                              : "h-2 w-2 rounded-full bg-foreground/30"
-                          }
-                        />
-                        {isActive(activity.lastPush)
-                          ? "In active development"
-                          : "No recent changes"}
                       </dd>
                     </div>
                   </dl>

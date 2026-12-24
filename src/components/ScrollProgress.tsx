@@ -24,7 +24,7 @@ export function ScrollProgress() {
       style={{
         scaleX,
         background:
-          "linear-gradient(90deg, #B600A8 0%, #7621B0 55%, #BE4C00 100%)",
+          "linear-gradient(90deg, var(--cta-1) 0%, var(--cta-2) 55%, var(--cta-3) 100%)",
       }}
     />
   );

@@ -41,7 +41,7 @@ export const metadata = {
     step with the list in components/Services.tsx. */
 const services = [
   {
-    name: "Dashboards and SCADA for plants and microgrids",
+    name: "Control-room screens (SCADA) for plants and microgrids",
     description:
       "One screen that shows what a plant is doing now, what it did before and what needs attention.",
   },
@@ -53,7 +53,7 @@ const services = [
   {
     name: "Energy, metering and EV charging",
     description:
-      "Energy metering, AI-assisted energy planning and load balancing for electric vehicle chargers.",
+      "Energy metering and AI-assisted energy planning. Sharing power between electric vehicle chargers is still research.",
   },
   {
     name: "Web platforms and internal tools",

@@ -23,9 +23,40 @@
   --slab-line: rgba(215, 226, 234, 0.18); /* hairline on slab */
   --glass-border: var(--line);            /* chip / marquee hairline */
   --surface: color-mix(in srgb, var(--foreground) 4%, transparent);
+  --panel: #FFFFFF;           /* large card on the canvas */
+  /* Colours of the line drawings, the same as in scripts/diagrams.mjs */
+  --rule: #7A8591;
+  --data: #2A63C4;
+  --go: #0A7652;
+  --warn: #BA8200;
+  --stop: #C8372D;
   --extrude: rgba(12, 12, 12, 0.28);      /* 3D letter extrusion */
+  /* Size of the giant name. The window height limits it as well, so that a
+     small laptop still shows the text and the button below. */
+  --hero-wide: 13vw;
+  --hero-high: 27svh;
+  --hero-name: min(var(--hero-wide), var(--hero-high));
+  /* Extra room above the name, for the things of a festival */
+  --above-name: 0rem;
+  /* The one accent: contact button and reading progress */
+  --cta-0: #18011F;
+  --cta-1: #B600A8;
+  --cta-2: #7621B0;
+  --cta-3: #BE4C00;
+  --cta-shadow: rgba(181, 1, 167, 0.25);
   /* Center mesh field — steel reads loud on the paper canvas, keep it faint */
   --mesh-e-tint: color-mix(in srgb, var(--grad-a) 7%, transparent);
+}
+
+@media (width >= 40rem) {
+  :root {
+    --hero-wide: 14vw;
+  }
+}
+@media (width >= 48rem) {
+  :root {
+    --hero-wide: 15vw;
+  }
 }
 
 .dark {
@@ -36,6 +67,12 @@
   --grad-b: #BBCCD7;
   --slab: #FFFFFF;
   --slab-fg: #0C0C0C;
+  --panel: #151719;
+  --rule: #66717D;
+  --data: #6AA6FF;
+  --go: #4BD3A0;
+  --warn: #F2BD42;
+  --stop: #FF6B5E;
   --line: rgba(215, 226, 234, 0.18);
   --slab-line: rgba(12, 12, 12, 0.15);
   --extrude: rgba(0, 0, 0, 0.55);
@@ -50,6 +87,13 @@
   --color-slab-fg: var(--slab-fg);
   --color-line: var(--line);
   --color-slab-line: var(--slab-line);
+  --color-panel: var(--panel);
+  --color-rule: var(--rule);
+  --color-data: var(--data);
+  --color-go: var(--go);
+  --color-warn: var(--warn);
+  --color-stop: var(--stop);
+  --color-soft: var(--muted);
   /* Monochrome design: "accent" resolves to ink so pills/pins invert cleanly */
   --color-accent: var(--foreground);
   --color-accent-soft: color-mix(in srgb, var(--foreground) 10%, transparent);
@@ -67,12 +111,6 @@ html {
   /* Reserve the scrollbar lane permanently — the preloader locks scroll, and
      without this the unlock reflows the whole page ~10px mid-handoff. */
   scrollbar-gutter: stable;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
 }
 
 body {
@@ -142,6 +180,14 @@ html[data-intro] body::before {
     -webkit-text-fill-color: transparent;
   }
 
+  /* The giant name, in the hero and in the intro */
+  .hero-name {
+    font-size: var(--hero-name);
+  }
+  .hero-name--si {
+    font-size: calc(0.7 * var(--hero-name));
+  }
+
   /* 3D letter extrusion for the hero name — drop-shadow follows the glyph
      alpha, so it works with the gradient-clipped fill */
   .hero-3d {
@@ -154,8 +200,8 @@ html[data-intro] body::before {
 
   /* The single accent moment — ContactButton background */
   .cta-pill {
-    background: linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%);
-    box-shadow: 0px 4px 4px rgba(181, 1, 167, 0.25), 4px 4px 12px #7721B1 inset;
+    background: linear-gradient(123deg, var(--cta-0) 7%, var(--cta-1) 37%, var(--cta-2) 72%, var(--cta-3) 100%);
+    box-shadow: 0px 4px 4px var(--cta-shadow), 4px 4px 12px var(--cta-2) inset;
     outline: 2px solid #fff;
     outline-offset: -3px;
   }
@@ -296,12 +342,10 @@ html[data-intro] body::before {
     left: -8%;
     background: radial-gradient(
       circle,
-      color-mix(in srgb, #7621b0 9%, transparent),
+      color-mix(in srgb, var(--cta-2) 9%, transparent),
       transparent 62%
     );
-    animation:
-      mesh-a 38s ease-in-out infinite alternate,
-      mesh-hue 52s ease-in-out infinite alternate;
+    animation: mesh-a 38s ease-in-out infinite alternate;
   }
   .mesh-blob--b {
     top: 6%;
@@ -311,21 +355,17 @@ html[data-intro] body::before {
       color-mix(in srgb, var(--grad-a) 26%, transparent),
       transparent 60%
     );
-    animation:
-      mesh-b 46s ease-in-out infinite alternate,
-      mesh-hue 64s ease-in-out infinite alternate-reverse;
+    animation: mesh-b 46s ease-in-out infinite alternate;
   }
   .mesh-blob--c {
     bottom: -18%;
     left: 12%;
     background: radial-gradient(
       circle,
-      color-mix(in srgb, #b600a8 6%, transparent),
+      color-mix(in srgb, var(--cta-1) 6%, transparent),
       transparent 62%
     );
-    animation:
-      mesh-c 54s ease-in-out infinite alternate,
-      mesh-hue 58s ease-in-out infinite alternate;
+    animation: mesh-c 54s ease-in-out infinite alternate;
   }
   .mesh-blob--d {
     bottom: -8%;
@@ -342,9 +382,7 @@ html[data-intro] body::before {
     top: 30%;
     left: 28%;
     background: radial-gradient(circle, var(--mesh-e-tint), transparent 60%);
-    animation:
-      mesh-e 70s ease-in-out infinite alternate,
-      mesh-hue 76s ease-in-out infinite alternate-reverse;
+    animation: mesh-e 70s ease-in-out infinite alternate;
   }
 
   /* Engineer's dot grid — barely-there texture drifting diagonally,
@@ -434,26 +472,22 @@ html.cursor-none select {
   cursor: auto;
 }
 
+/* A dialog lies above the drawn cursor, so it needs the native one */
+html.cursor-none dialog,
+html.cursor-none dialog * {
+  cursor: auto;
+}
+
+/* The page's own code did not start (old browser, blocked or broken download):
+   show everything that waits for its entrance. Set by the script in layout.tsx. */
+html[data-plain] [data-fade] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
 /* Lenis */
 html.lenis {
   height: auto;
-  scroll-behavior: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-/* Off-screen sections skip layout/paint/composite */
-.cv-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 760px;
-}
-/* Automated browsers take stitched full-page captures without real
-   scrolling — content-visibility leaves those tiles unpainted (verified:
-   giant blank bands mid-capture). QualityProvider sets data-bot for
-   webdriver browsers; render everything for them. */
-html[data-bot] .cv-section {
-  content-visibility: visible;
 }
 
 /* ──────────────────────────────────────────────────────────────
@@ -469,11 +503,250 @@ html[data-bot] .cv-section {
 }
 
 /* ──────────────────────────────────────────────────────────────
+   Festival looks of Sri Lanka — <html data-season> is set before the first
+   paint (lib/season.ts). Each one has four colours for the things on the cable
+   and its own colours for the contact button and the progress bar. White text
+   on the button keeps a contrast of 4.5 or more in all of them.
+   ────────────────────────────────────────────────────────────── */
+[data-season] {
+  --cta-shadow: color-mix(in srgb, var(--cta-1) 25%, transparent);
+  --hero-high: 24svh;
+  --above-name: 5svh;
+}
+[data-season="pongal"],
+[data-season="esala"],
+[data-season="deepavali"] {
+  --hero-high: 22svh;
+  --above-name: clamp(3.5rem, 12svh, 8rem);
+}
+[data-season="christmas"] {
+  --s1: #D8342F; --s2: #1E9E57; --s3: #E0A100; --s4: #3B82D6;
+  --cta-0: #1A0408; --cta-1: #B01225; --cta-2: #7A1030; --cta-3: #0B6A3C;
+}
+[data-season="new-year"] {
+  --s1: #E0A100; --s2: #D9367C; --s3: #3B82D6; --s4: #7C5CE0;
+  --cta-0: #0B0A22; --cta-1: #4A35B8; --cta-2: #A01F6B; --cta-3: #A85E00;
+}
+[data-season="pongal"] {
+  --s1: #E58A00; --s2: #3E9B3A; --s3: #E3B200; --s4: #B8402A;
+  --cta-0: #1C0B02; --cta-1: #B04A00; --cta-2: #8A2F14; --cta-3: #2F6F1F;
+}
+/* The two lamps beside the pot keep the colours of clay and fire */
+[data-season="pongal"] .season__thing:nth-child(even) {
+  --s1: #B8402A; --s2: #F2A516;
+}
+[data-season="independence"] {
+  --s1: #B02A4C; --s2: #EB7400; --s3: #0E9B76; --s4: #F0B400;
+  --cta-0: #1A040C; --cta-1: #8D153A; --cta-2: #B34400; --cta-3: #00604F;
+}
+[data-season="sivarathri"] {
+  --s1: #C98A1B; --s2: #F2A516; --s3: #3F9A4A; --s4: #6C7BE0;
+  --cta-0: #080A1C; --cta-1: #3A45A8; --cta-2: #6B2F8C; --cta-3: #98600A;
+}
+[data-season="avurudu"] {
+  --s1: #E4432D; --s2: #EFA400; --s3: #5FA83A; --s4: #C9A24A;
+  --cta-0: #1E0603; --cta-1: #B92A14; --cta-2: #A34E00; --cta-3: #3C6E16;
+}
+[data-season="vesak"] {
+  --s1: #E0487C; --s2: #3F8FE0; --s3: #EFA400; --s4: #3FA66B;
+  --cta-0: #0C0620; --cta-1: #8E2FA0; --cta-2: #2F5FC0; --cta-3: #B8305E;
+}
+[data-season="poson"] {
+  --s1: #E7A3BC; --s2: #4F9A6A; --s3: #E0A100; --s4: #8FB7D9;
+  --cta-0: #06121A; --cta-1: #1F6A8C; --cta-2: #2C6E5A; --cta-3: #8C4A6A;
+}
+[data-season="esala"] {
+  --s1: #B9262F; --s2: #E0A100; --s3: #3B74C9; --s4: #F28A1C;
+  --cta-0: #1A0406; --cta-1: #9E1C28; --cta-2: #8A3A00; --cta-3: #2C4F9E;
+}
+[data-season="eid"] {
+  --s1: #1E9E77; --s2: #E0A100; --s3: #3B82C6; --s4: #8C6BD6;
+  --cta-0: #03140F; --cta-1: #0E6B52; --cta-2: #1B6B8C; --cta-3: #6A4FB0;
+}
+[data-season="deepavali"] {
+  --s1: #C4572B; --s2: #F2A516; --s3: #D9367C; --s4: #7C5CE0;
+  --cta-0: #1A0510; --cta-1: #A82262; --cta-2: #7A2EA0; --cta-3: #B04A00;
+}
+[data-season="poya"] {
+  --s1: #F3E7C4; --s2: #D3BF8B; --s3: #8B98A3; --s4: #E0A100;
+  --cta-0: #0A0C14; --cta-1: #3B4668; --cta-2: #5A5F78; --cta-3: #7A6530;
+}
+[data-season="monsoon"] {
+  --s1: #3B8FC4; --s2: #7FB6D6; --s3: #5B7FA6; --s4: #9AB8C8;
+  --cta-0: #04101A; --cta-1: #1C5F8C; --cta-2: #2A7080; --cta-3: #44598C;
+}
+
+.season {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.season svg {
+  overflow: visible;
+}
+.season__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.season__cable {
+  position: absolute;
+  inset-inline: 0;
+  width: 100%;
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.5;
+}
+
+/* On a cable that hangs below the menu from one side of the window to the other */
+.season--hang {
+  top: 4.75rem;
+  font-size: clamp(0.7rem, 0.5rem + 0.55vw, 1.05rem);
+  --sag: clamp(1.1rem, 2.6vw, 2.75rem);
+}
+.season--hang .season__cable {
+  top: 0;
+  height: var(--sag);
+}
+/* A standing thing on this cable, like the bird, moves up until its feet touch it */
+.season--hang .season__thing svg {
+  margin-top: var(--feet);
+}
+.season--hang .season__thing {
+  margin-top: calc(var(--sag) * var(--phone));
+  transform-origin: top center;
+  animation: season-swing 6s ease-in-out infinite alternate;
+}
+@media (width >= 48rem) {
+  .season--hang .season__thing {
+    margin-top: calc(var(--sag) * var(--wide));
+  }
+}
+
+/* On a line above the name. The tallest thing fills the room below the menu. */
+.season--stand,
+.season--walk {
+  bottom: calc(100% - 0.1 * var(--hero-name));
+}
+.season--stand > div,
+.season--walk > div {
+  font-size: min(1rem, (var(--above-name) + 1rem) / var(--tall));
+}
+.season--stand .season__cable,
+.season--walk .season__cable {
+  bottom: 0;
+  height: 1px;
+}
+.season--stand .season__row {
+  align-items: end;
+}
+.season--walk .season__row {
+  display: flex;
+  align-items: end;
+  gap: 1.5em;
+  width: max-content;
+  animation: season-walk 90s linear -38s infinite;
+}
+.season--walk .season__thing {
+  transform-origin: bottom center;
+  animation: season-step 1.6s ease-in-out infinite alternate;
+}
+
+/* One large thing behind the name */
+.season--sky {
+  top: 5rem;
+  display: flex;
+  justify-content: flex-end;
+  padding-inline-end: 9vw;
+  font-size: clamp(0.7rem, 1.5vw, 1.5rem);
+}
+
+.season-glow {
+  animation: season-glow 3.2s ease-in-out infinite alternate;
+}
+.season-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: season-flame 1.1s ease-in-out infinite alternate;
+}
+.season-tail {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: season-swing 3.4s ease-in-out infinite alternate-reverse;
+}
+/* In the rain every third drop lets go of the cable */
+[data-season="monsoon"] .season__thing:nth-child(3n + 2) {
+  animation: season-fall 5s ease-in infinite;
+}
+[data-quality="low"] .season,
+[data-quality="low"] .season * {
+  animation: none !important;
+}
+/* Standing still, the procession is in the middle */
+[data-quality="low"] .season--walk .season__row {
+  margin-inline: auto;
+}
+
+/* ──────────────────────────────────────────────────────────────
    Reduced motion — kill decorative animation
    ────────────────────────────────────────────────────────────── */
 @keyframes marquee-scroll {
   to {
     transform: translateX(-50%);
+  }
+}
+
+@keyframes season-swing {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes season-glow {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.32;
+  }
+}
+@keyframes season-flame {
+  from {
+    transform: scale(1, 0.92) rotate(-2deg);
+  }
+  to {
+    transform: scale(0.94, 1.06) rotate(2deg);
+  }
+}
+@keyframes season-step {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+@keyframes season-walk {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes season-fall {
+  0%,
+  55% {
+    transform: none;
+    opacity: 1;
+  }
+  85%,
+  100% {
+    transform: translateY(38svh);
+    opacity: 0;
   }
 }
 
@@ -502,27 +775,147 @@ html[data-bot] .cv-section {
     transform: translate3d(9vw, 8vh, 0) scale(1.12);
   }
 }
-/* Slow palette drift — violet fields lean magenta/indigo over ~1 min */
-@keyframes mesh-hue {
-  to {
-    filter: hue-rotate(55deg);
-  }
-}
 @keyframes grid-drift {
   to {
     transform: translate3d(34px, 34px, 0);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* ──────────────────────────────────────────────────────────────
+   "How I work" drawings (components/HowIWorkDrawings.tsx).
+   Without motion they show the finished state.
+   ────────────────────────────────────────────────────────────── */
+.loop-type,
+.draw-grow,
+.draw-work {
+  stroke-dasharray: 1; /* with pathLength={1}: the whole line */
+}
+.draw-flow {
+  stroke-dasharray: 9 9;
+}
+.loop-token {
+  fill: var(--data);
+  opacity: 0;
+}
+.loop-cross {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The loop runs once, when RunInView sets data-run. --at is the second in
+     which a part appears; loop-token and loop-cross use the same nine seconds. */
+  .loop [class*="loop-"] {
+    animation: 0.35s ease-out var(--at, 0s) both paused;
   }
+  .loop[data-run="true"] [class*="loop-"] {
+    animation-play-state: running;
+  }
+  .loop .loop-type {
+    animation-name: draw-line;
+  }
+  .loop .loop-pop {
+    animation-name: draw-pop;
+  }
+  .loop .loop-land {
+    animation-name: draw-land;
+  }
+  .loop .loop-cross {
+    animation-name: loop-cross;
+    animation-duration: 9s;
+  }
+  .loop .loop-token {
+    animation-name: loop-token;
+    animation-duration: 9s;
+    animation-timing-function: ease-in-out;
+  }
+
+  /* The others move only while their panel is open */
+  .how-panel[data-open="true"] {
+    animation: how-panel 0.45s ease-out;
+  }
+  [data-open="true"] .draw-flow {
+    animation: draw-flow 0.9s linear infinite;
+  }
+  [data-open="true"] .draw-grow {
+    animation: draw-line 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) var(--at, 0s) both;
+  }
+  [data-open="true"] .draw-work {
+    animation: draw-line 8s linear infinite;
+  }
+  [data-open="true"] .draw-pulse {
+    animation: draw-pulse 2.4s ease-in-out var(--at, 0s) infinite;
+  }
+}
+
+@keyframes how-panel {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes draw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes draw-land {
+  from {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+@keyframes draw-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+@keyframes draw-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes loop-cross {
+  0%, 43% { opacity: 0; }
+  45%, 71% { opacity: 1; }
+  73%, 100% { opacity: 0; }
+}
+/* Step 1, step 2, step 3, back along the red line to step 2, then through */
+@keyframes loop-token {
+  0%, 5% { transform: translate(42px, 150px); opacity: 1; }
+  14%, 30% { transform: translate(336px, 150px); }
+  36%, 46% { transform: translate(590px, 150px); fill: var(--data); }
+  48% { transform: translate(592px, 86px); fill: var(--stop); animation-timing-function: linear; }
+  49.5% { transform: translate(573px, 58px); animation-timing-function: linear; }
+  51% { transform: translate(526px, 41px); animation-timing-function: linear; }
+  52.5% { transform: translate(464px, 36px); animation-timing-function: linear; }
+  54% { transform: translate(402px, 44px); animation-timing-function: linear; }
+  55.5% { transform: translate(355px, 64px); animation-timing-function: linear; }
+  57% { transform: translate(336px, 96px); fill: var(--stop); }
+  58%, 66% { transform: translate(336px, 150px); fill: var(--data); }
+  72%, 77% { transform: translate(590px, 150px); fill: var(--data); }
+  82%, 86% { transform: translate(868px, 150px); fill: var(--go); }
+  92% { transform: translate(1050px, 128px); fill: var(--go); opacity: 1; }
+  94%, 100% { transform: translate(1050px, 128px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+  .season--walk .season__row {
+    margin-inline: auto;
   }
 }

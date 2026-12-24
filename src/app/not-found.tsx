@@ -9,10 +9,10 @@ export default function NotFound() {
       <div className="glass glass-sheen max-w-md rounded-3xl px-10 py-14">
         <p className="text-shine text-8xl font-bold tracking-tighter">404</p>
         <h1 className="mt-4 text-2xl font-bold tracking-tight">
-          This page drifted away
+          Page not found
         </h1>
         <p className="mt-3 text-muted">
-          The page you&apos;re looking for doesn&apos;t exist or has moved.
+          This page does not exist, or it has moved.
         </p>
         <Link
           href="/"

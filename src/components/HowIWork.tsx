@@ -1,42 +1,92 @@
-import Image from "next/image";
 import Link from "next/link";
 import { FadeIn } from "./FadeIn";
 import { ParallaxDrift } from "./ParallaxDrift";
+import { ThemedImage } from "./ThemedImage";
+import { Explorer, RunInView } from "./HowIWorkParts";
+import {
+  HobbyDrawing,
+  LoopDrawing,
+  NetworkDrawing,
+  NightDrawing,
+  StepDrawing,
+  TeachingDrawing,
+  UptimeDrawing,
+  WorkloadDrawing,
+} from "./HowIWorkDrawings";
 
-/* Outline colour needs `!`: the global :focus-visible rule uses the page ink,
-   which disappears on the slab. */
 const linkClass =
-  "mt-3 inline-block py-1 font-medium underline underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline-current!";
+  "inline-block py-1 font-medium underline underline-offset-4 transition-opacity hover:opacity-70";
 
-const entries = [
+/** What happens to one change, in this order */
+const steps = [
   {
-    claim: "Mini PCs that keep working while I sleep",
-    body: "I built a tool that sets up small Linux computers from my laptop, over a secure connection (SSH). One click installs what they need, copies the projects and keeps an AI session open for each one. Long jobs carry on when my laptop is closed.",
-    link: { href: "/work/ai-dev-toolkit", label: "See the development toolkit" },
+    title: "I write it down",
+    body: "What the change must do, and the tests it has to pass.",
   },
   {
+    title: "AI writes the code",
+    body: "Small tasks, each for the cheapest AI model that can do it.",
+  },
+  {
+    title: "The evidence is checked",
+    body: "The tests run, and a second AI model reviews the change. If it is not good enough, it goes back.",
+  },
+  {
+    title: "A person has the last word",
+    body: "Only then does the change go in.",
+  },
+];
+
+const claims = [
+  {
     claim: "Uptime on a budget",
-    body: "Camera systems run on one server at the site, so they keep working when the internet does not. A second server can take over some cameras; so far I have tested that on one machine only. A local AI model can share the same computer. It always waits its turn, and it never supplies a number.",
+    drawing: <UptimeDrawing />,
+    body: "Camera systems run on one server at the site, so they keep working when the internet does not. A second server can take over some cameras; so far I have tested that on one machine only. A local AI model can share the same computer. The cameras always come first, and every figure in its answers comes from the records of the site.",
     link: { href: "/work/ppe-safety-platform", label: "See the camera platform" },
   },
   {
     claim: "Networks and servers, on site and online",
+    drawing: <NetworkDrawing />,
     body: "A good screen is useless if the reading never arrives. I work on the whole path, from the machine and the plant network to the server and the web address people open. At more than ten sites, a hospital among them, I have set up networks, cameras or home automation with Home Assistant.",
     link: { href: "/work/fleet-flow", label: "See a project from camera to screen" },
   },
   {
-    claim: "Servers, robots and smart lights, for fun",
-    body: "At home I run two servers with a Raspberry Pi as the tie-breaker, my own automations and web apps, and open-source AI agents such as Hermes Agent and OpenClaw on a separate mini PC. I also build robots, smart lights and connected devices on ESP32 boards.",
-    link: { href: "/work/home-server-cluster", label: "See the home cluster" },
+    claim: "Mini PCs that keep working while I sleep",
+    drawing: <NightDrawing />,
+    body: "I built a tool that sets up small Linux computers from my laptop, over a secure connection (SSH). One click installs what they need, copies the projects and keeps an AI session open for each one. Long jobs carry on when my laptop is closed.",
+    link: { href: "/work/ai-dev-toolkit", label: "See the development toolkit" },
   },
   {
     claim: "I build the tools my team needs",
-    body: "I made LogPup to run our team: projects, workload, sprints and meeting notes in one place. It shows when someone has too much on before it becomes a problem.",
+    drawing: <WorkloadDrawing />,
+    body: "I made LogPup to run our team: projects, workload, sprints and meeting notes in one place. Each person has a bar that turns amber from 80 % and red above 100 %, so we see that someone has too much on before it becomes a problem.",
     link: { href: "/work/logpup", label: "See LogPup" },
   },
   {
     claim: "Teaching the next engineers",
+    drawing: <TeachingDrawing />,
     body: "I was a visiting lecturer until October 2026 and a graduate teaching assistant before that. Now I mentor interns at work. Explaining a system to someone new is also how I find the parts that are too complicated.",
+  },
+  {
+    claim: "Servers, robots and smart lights, for fun",
+    drawing: <HobbyDrawing />,
+    body: "At home I run two servers with a Raspberry Pi as the tie-breaker, my own automations and web apps, and open-source AI agents such as Hermes Agent and OpenClaw on a separate mini PC. I also build robots, smart lights and connected devices on ESP32 boards.",
+    link: { href: "/work/home-server-cluster", label: "See the home cluster" },
+  },
+  {
+    claim: "Small things matter",
+    drawing: (
+      <ThemedImage
+        src="/images/themed/offline-page.webp"
+        alt="Web page headed Service is currently offline. It says the location cannot be reached, that a power or internet outage is the usual cause, and that no action is needed."
+        width={1260}
+        height={920}
+        sizes="(min-width: 1024px) 28rem, 100vw"
+        className="mx-auto h-auto w-full max-w-md rounded-2xl ring-1 ring-line"
+      />
+    ),
+    body: "Sites lose power and internet. Most visitors would then see a browser error and wonder whether they broke something. I made this page so they know it is not their fault and that the service will come back. Other programs get a proper code (503) with a time to try again.",
+    link: { href: "/work/rajarata-microgrid", label: "See the site it was made for" },
   },
 ];
 
@@ -45,12 +95,12 @@ export function HowIWork() {
     <section
       id="how-i-work"
       aria-labelledby="how-i-work-title"
-      className="cv-section rounded-[40px] bg-slab px-5 py-20 text-slab-fg sm:rounded-[50px] sm:px-8 sm:py-24 md:rounded-[60px] md:px-10 md:py-28"
+      className="px-5 py-20 sm:px-8 sm:py-24 md:px-10 md:py-28"
     >
       <ParallaxDrift distance={34}>
         <h2
           id="how-i-work-title"
-          className="mb-12 text-center font-black uppercase leading-none tracking-tight sm:mb-16 md:mb-20"
+          className="hero-heading mb-12 text-center font-black uppercase leading-none tracking-tight sm:mb-16"
           style={{ fontSize: "clamp(2.6rem, 10vw, 136px)" }}
         >
           How I work
@@ -58,75 +108,75 @@ export function HowIWork() {
       </ParallaxDrift>
 
       <div className="mx-auto max-w-6xl">
-        {/* The main idea gets the most room */}
-        <FadeIn className="grid gap-6 pb-14 sm:pb-16 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-16">
-          <h3 className="text-balance text-3xl font-bold leading-[1.1] sm:text-5xl">
-            AI does the typing. Evidence decides.
-          </h3>
-          <div className="font-light leading-relaxed sm:text-lg">
-            <p>
-              AI coding agents write much of the code. First I write down what it
-              must do and the tests it has to pass. Then a second AI model
-              reviews each change, and a person decides whether it goes in.
-            </p>
-            <Link href="/work/ai-dev-toolkit" className={linkClass}>
-              See how the checks work
-            </Link>
-          </div>
-        </FadeIn>
-
-        {/* Claim on the left, explanation on the right */}
-        {entries.map((entry) => (
-          <FadeIn
-            key={entry.claim}
-            className="grid gap-3 border-t border-[var(--slab-line)] py-8 sm:py-10 md:grid-cols-[2fr_3fr] md:gap-12"
-          >
-            <h3 className="text-balance text-xl font-medium leading-snug sm:text-2xl">
-              {entry.claim}
+        <FadeIn className="rounded-[32px] bg-panel px-6 py-10 ring-1 ring-line sm:rounded-[48px] sm:px-10 sm:py-14 lg:px-14">
+          <div className="grid gap-5 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-14">
+            <h3 className="text-balance text-3xl font-bold leading-[1.1] sm:text-5xl">
+              AI does the typing. Evidence decides.
             </h3>
-            <div className="max-w-2xl font-light leading-relaxed">
-              <p>{entry.body}</p>
-              {entry.link && (
-                <Link href={entry.link.href} className={linkClass}>
-                  {entry.link.label}
-                </Link>
-              )}
+            <p className="text-pretty font-light leading-relaxed sm:text-lg">
+              AI coding agents write much of the code. Nothing goes in just
+              because a model says it is finished. This is the path a change
+              takes.
+            </p>
+          </div>
+
+          <RunInView className="mt-12 sm:mt-14">
+            <div className="hidden lg:block">
+              <LoopDrawing />
             </div>
-          </FadeIn>
-        ))}
+            <ol className="grid gap-8 lg:mt-6 lg:grid-cols-4 lg:gap-0">
+              {steps.map((step, i) => (
+                <li
+                  key={step.title}
+                  className="relative flex gap-5 before:absolute before:-bottom-14 before:left-10 before:top-10 before:w-[2px] before:bg-rule last:before:hidden sm:gap-8 lg:block lg:pr-8 lg:before:hidden"
+                >
+                  <div className="shrink-0 lg:hidden">
+                    <StepDrawing step={i} />
+                  </div>
+                  <div>
+                    <h4 className="text-xl font-medium leading-snug">{step.title}</h4>
+                    <p className="mt-1.5 text-pretty font-light leading-relaxed text-muted">{step.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </RunInView>
 
-        <FadeIn className="grid gap-8 border-t border-[var(--slab-line)] pt-12 sm:pt-16 lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-16">
-          <figure>
-            <Image
-              src="/images/offline-page.webp"
-              alt="Web page headed Service is currently offline. It says the location cannot be reached, that a power or internet outage is the usual cause, and that no action is needed."
-              width={1260}
-              height={920}
-              sizes="(min-width: 1024px) 42rem, 100vw"
-              className="h-auto w-full rounded-2xl ring-1 ring-[var(--slab-line)]"
-            />
-            <figcaption className="mt-4 text-sm font-light leading-relaxed">
-              People get plain words: what happened, and that they need to do
-              nothing. Other programs get a proper code too (503), with a time
-              to try again.
-            </figcaption>
-          </figure>
-          <div>
-            <h3 className="text-balance text-2xl font-bold leading-tight sm:text-4xl">
-              Small things matter
-            </h3>
-            <p className="mt-4 font-light leading-relaxed sm:text-lg">
-              Sites lose power and internet. Most visitors would then see a
-              browser error and wonder whether they broke something. I made this
-              page so they know it is not their fault and that the service will
-              come back.
-            </p>
-            <p className="mt-6 text-sm font-light leading-relaxed">
-              I also like the work. In 2026 I was active on GitHub on half of
-              Sri Lanka&apos;s public holidays.
-            </p>
-          </div>
+          <Link href="/work/ai-dev-toolkit" className={`mt-8 ${linkClass}`}>
+            See how the checks work
+          </Link>
         </FadeIn>
+
+        <div className="mt-16 sm:mt-24">
+          <h3 className="mb-4 text-3xl font-bold leading-[1.1] sm:mb-8 sm:text-5xl">
+            What I bring to a project
+          </h3>
+          <Explorer
+            items={claims.map(({ claim, drawing, body, link }) => ({
+              claim,
+              panel: (
+                <div className="flex flex-col gap-6 rounded-[28px] bg-panel p-6 ring-1 ring-line sm:p-9 lg:h-full lg:rounded-[40px]">
+                  <div className="flex grow items-center">{drawing}</div>
+                  <div className="font-light leading-relaxed">
+                    <p className="text-pretty">{body}</p>
+                    {link && (
+                      <Link href={link.href} className={`mt-2 ${linkClass}`}>
+                        {link.label}
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              ),
+            }))}
+          />
+          <p className="mt-10 max-w-2xl font-light leading-relaxed text-muted">
+            I also like the work. In 2026 I was active on GitHub on about half
+            of Sri Lanka&apos;s public holidays.{" "}
+            <Link href="/#github-calendar" className={`${linkClass} text-foreground`}>
+              See the calendar
+            </Link>
+          </p>
+        </div>
       </div>
     </section>
   );

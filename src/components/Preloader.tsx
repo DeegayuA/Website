@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { animate, motion } from "motion/react";
 import { PRELOAD_EVENT, PRELOAD_KEY } from "@/lib/preload";
+import { readSession, writeSession } from "@/lib/session";
 
 // Client-only gate: skip on revisits and under reduced motion. Server
 // snapshot is `false`, so SSR renders nothing and hydration matches.
@@ -10,7 +11,7 @@ const emptySubscribe = () => () => {};
 const getCanPlay = () =>
   !(
     navigator.webdriver || // bots/AI agents get the page immediately
-    sessionStorage.getItem(PRELOAD_KEY) ||
+    readSession(PRELOAD_KEY) ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 const getServerCanPlay = () => false;
@@ -107,7 +108,7 @@ export function Preloader() {
       // Hand off AT fade start, not after: gated entrances (navbar, roles,
       // CTA, ink burst) cascade in WHILE the veil dissolves — one continuous
       // motion from intro to page, no dead beat between them.
-      sessionStorage.setItem(PRELOAD_KEY, "1");
+      writeSession(PRELOAD_KEY, "1");
       document.documentElement.dataset.preloaded = "true";
       window.dispatchEvent(new Event(PRELOAD_EVENT));
       setFading(true);
@@ -237,7 +238,7 @@ export function Preloader() {
               <span key={line} className="block overflow-hidden">
                 <span
                   ref={i === 0 ? lineARef : lineBRef}
-                  className="hero-heading block whitespace-nowrap text-center text-[13vw] font-black uppercase leading-none tracking-tight will-change-transform sm:text-[14vw] md:text-[15vw]"
+                  className="hero-heading block whitespace-nowrap hero-name text-center font-black uppercase leading-none tracking-tight will-change-transform"
                   style={{ transform: "translateY(112%)" }}
                 >
                   {line}
@@ -262,7 +263,7 @@ export function Preloader() {
           />
         </div>
         <div className="absolute bottom-5 left-6 font-mono text-[10px] uppercase tracking-[0.2em] text-muted md:left-10">
-          Portfolio · Colombo, Sri Lanka
+          Kadawatha, Sri Lanka
         </div>
         <div className="absolute bottom-5 right-6 font-mono text-[10px] tabular-nums uppercase tracking-[0.2em] text-muted md:right-10">
           {String(progress).padStart(3, "0")}

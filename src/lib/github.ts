@@ -9,6 +9,8 @@
  * Optional: set GITHUB_TOKEN in the environment to raise the API rate limit.
  */
 
+import { getHolidays } from "./holidays";
+
 /* 6h — fresh enough to track active development on every repo (owned,
    contributed, open source) without any per-repo webhook setup. */
 const REFRESH_SECONDS = 21600;
@@ -19,7 +21,7 @@ export interface RepoActivity {
   /** Weekly commit totals, oldest → newest. Empty while GitHub computes.
       For repos: the full first-commit → last-commit span. */
   weeks: number[];
-  /** Daily counts per week (Sun→Sat) — only for the user calendar heatmap. */
+  /** Daily counts per week (Sun→Sat), last 52 weeks at most. */
   dailyWeeks: number[][];
   totalCommits: number;
   /** ISO date of the first tracked week (project start), or null. */
@@ -50,31 +52,47 @@ export function githubRepoFromLinks(
   return null;
 }
 
+/** One view of the contribution calendar: the last 12 months or one year. */
+export interface ContributionSpan {
+  label: string;
+  /** ISO date of the first day. */
+  start: string;
+  /** Contributions for each day, oldest first. Null for days still to come. */
+  days: (number | null)[];
+  /** Names of the public holidays in these days, by ISO date. */
+  holidays: Record<string, string>;
+  total: number;
+}
+
+/** The first year the calendar shows. Every new year appears by itself. */
+const FIRST_YEAR = 2024;
+
 /**
- * The user's own contribution calendar — the exact data behind the graph on
- * their GitHub profile (all repos, all contribution types, only their
- * activity). Requires GITHUB_TOKEN (GraphQL has no anonymous access); callers
- * fall back to the per-repo aggregate when this returns null.
+ * The user's own contribution calendar, the data behind the graph on the
+ * GitHub profile: the last 12 months first, then every year back to
+ * FIRST_YEAR. Requires GITHUB_TOKEN (GraphQL has no anonymous access); the
+ * graph hides itself when this returns null.
  */
 export async function getUserContributions(
   login: string,
-): Promise<RepoActivity | null> {
+): Promise<ContributionSpan[] | null> {
   if (!process.env.GITHUB_TOKEN) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  const years: number[] = [];
+  for (let y = Number(today.slice(0, 4)); y >= FIRST_YEAR; y--) years.push(y);
+  const calendar = `{ contributionCalendar {
+    totalContributions
+    weeks { contributionDays { contributionCount date } }
+  } }`;
   try {
     const res = await fetch("https://api.github.com/graphql", {
       method: "POST",
       headers: { ...apiHeaders(), "Content-Type": "application/json" },
       body: JSON.stringify({
-        query: `query($login: String!) {
-          user(login: $login) {
-            contributionsCollection {
-              contributionCalendar {
-                totalContributions
-                weeks { contributionDays { contributionCount date } }
-              }
-            }
-          }
-        }`,
+        query: `query($login: String!) { user(login: $login) {
+          recent: contributionsCollection ${calendar}
+          ${years.map((y) => `y${y}: contributionsCollection(from: "${y}-01-01T00:00:00Z", to: "${y}-12-31T23:59:59Z") ${calendar}`).join("\n")}
+        } }`,
         variables: { login },
       }),
       next: { revalidate: REFRESH_SECONDS, tags: ["github"] },
@@ -82,38 +100,38 @@ export async function getUserContributions(
     if (!res.ok) return null;
     const json = (await res.json()) as {
       data?: {
-        user?: {
-          contributionsCollection?: {
-            contributionCalendar?: {
+        user?: Record<
+          string,
+          {
+            contributionCalendar: {
               totalContributions: number;
               weeks: { contributionDays: { contributionCount: number; date: string }[] }[];
             };
-          };
-        };
+          }
+        >;
       };
     };
-    const calendar =
-      json.data?.user?.contributionsCollection?.contributionCalendar;
-    if (!calendar) return null;
+    const user = json.data?.user;
+    if (!user) return null;
+    const holidays = await getHolidays();
 
-    // The calendar spans up to 53 partial weeks — keep the most recent 52
-    const weeks = calendar.weeks.slice(-52);
-    const dailyWeeks = weeks.map((w) =>
-      w.contributionDays.map((d) => d.contributionCount),
-    );
-    const lastActiveDay = weeks
-      .flatMap((w) => w.contributionDays)
-      .filter((d) => d.contributionCount > 0)
-      .at(-1);
-
-    return {
-      repo: "all GitHub activity",
-      weeks: dailyWeeks.map((w) => w.reduce((a, b) => a + b, 0)),
-      dailyWeeks,
-      totalCommits: calendar.totalContributions,
-      startDate: weeks[0]?.contributionDays[0]?.date ?? null,
-      lastPush: lastActiveDay ? `${lastActiveDay.date}T00:00:00Z` : null,
+    const span = (key: string, label: string): ContributionSpan => {
+      const { totalContributions, weeks } = user[key].contributionCalendar;
+      const days = weeks.flatMap((w) => w.contributionDays);
+      return {
+        label,
+        start: days[0].date,
+        days: days.map((d) => (d.date > today ? null : d.contributionCount)),
+        holidays: Object.fromEntries(
+          days.filter((d) => holidays[d.date]).map((d) => [d.date, holidays[d.date]]),
+        ),
+        total: totalContributions,
+      };
     };
+    return [
+      span("recent", "Last 12 months"),
+      ...years.map((y) => span(`y${y}`, String(y))),
+    ];
   } catch {
     return null;
   }

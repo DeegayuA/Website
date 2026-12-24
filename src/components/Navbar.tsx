@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { usePreloadGate } from "@/lib/preload";
 
 /* hrefs are "/#about" form — take the fragment after "#" for element ids */
-const sectionIds = nav.map((item) => item.href.split("#")[1]);
+const sectionIds = ["home", ...nav.map((item) => item.href.split("#")[1])];
 
 function useActiveSection() {
   const pathname = usePathname();
@@ -66,6 +66,7 @@ export function Navbar() {
         initial={{ y: -18, opacity: 0 }}
         animate={ready ? { y: 0, opacity: 1 } : { y: -18, opacity: 0 }}
         transition={{ duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] }}
+        data-fade=""
       >
         <nav
           aria-label="Main navigation"

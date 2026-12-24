@@ -26,8 +26,9 @@ function useFinePointer() {
  * fields (where the native caret matters).
  */
 export function CustomCursor() {
-  const enabled = useFinePointer();
   const tier = useQuality();
+  // On a slow device the browser's own cursor always follows better
+  const enabled = useFinePointer() && tier !== "low";
   const [visible, setVisible] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -90,7 +91,7 @@ export function CustomCursor() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[1000] mix-blend-difference"
+      className="pointer-events-none fixed inset-0 z-[2000] mix-blend-difference"
     >
       {/* mix-blend-difference + white paint inverts against any background,
           so the cursor stays visible on canvas and slab sections alike. */}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
 import {
   motion,
   useMotionValue,
@@ -12,10 +11,13 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen, Star } from "lucide-react";
 import { imageAlt, type Project } from "@/data/projects";
 import { caseStudySlugFor } from "@/data/caseStudies";
+import { gallery } from "@/data/gallery";
 import type { RepoActivity } from "@/lib/github";
 import { SocialIcon } from "./SocialIcon";
 import { BrandIcon, hasBrandIcon } from "./BrandIcon";
 import { CommitMap } from "./CommitMap";
+import { PicturesButton } from "./Gallery";
+import { ThemedImage } from "./ThemedImage";
 import { cn } from "@/lib/utils";
 
 const MAX_TILT = 5;
@@ -63,6 +65,8 @@ export function ProjectCard({
   const primaryLink = project.links[0];
   const studySlug = caseStudySlugFor(project.title);
   const isDiagram = project.image.includes("/diagram-");
+  // Projects with a story page show their pictures there
+  const pictures = studySlug ? undefined : gallery[project.title];
 
   return (
     <motion.div
@@ -107,7 +111,7 @@ export function ProjectCard({
             compact ? "min-h-[11rem]" : "min-h-[13rem] sm:min-h-[16rem]",
           )}
         >
-          <Image
+          <ThemedImage
             src={project.image}
             alt={imageAlt(project)}
             fill
@@ -117,11 +121,12 @@ export function ProjectCard({
               "group-hover:scale-[1.05]",
               // Diagrams carry a title along the top: crop it, the badge sits
               // there. Wide cards crop it by themselves, narrow ones need zoom.
-              isDiagram ? "origin-bottom object-bottom" : "object-top",
-              isDiagram &&
-                compact &&
-                "sm:scale-[1.28] sm:group-hover:scale-[1.33]",
+              isDiagram && compact && "sm:scale-[1.28] sm:group-hover:scale-[1.33]",
             )}
+            style={{
+              objectPosition: `${project.focus ?? "center"} ${isDiagram ? "bottom" : "top"}`,
+              transformOrigin: isDiagram ? `${project.focus ?? "center"} bottom` : undefined,
+            }}
           />
           {/* Soft foot-fade only — keeps the shot legible, blends into the card */}
           <div
@@ -132,7 +137,7 @@ export function ProjectCard({
           {isDiagram && (
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0C0C0C] from-55% to-transparent"
+              className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white from-55% to-transparent dark:from-[#0C0C0C]"
             />
           )}
           {(project.status || project.featured) && (
@@ -175,7 +180,13 @@ export function ProjectCard({
             </h3>
           </div>
 
-          <p className={cn("text-pretty text-sm leading-relaxed text-muted", compact ? "line-clamp-2" : "line-clamp-3")}>
+          {/* Shortened only where a story page has the rest */}
+          <p
+            className={cn(
+              "text-pretty text-sm leading-relaxed text-muted",
+              studySlug && (compact ? "line-clamp-2" : "line-clamp-3"),
+            )}
+          >
             {project.description}
           </p>
 
@@ -197,7 +208,7 @@ export function ProjectCard({
           {/* Development-phase map — 52 weeks of commit activity */}
           {!compact && activity && <CommitMap activity={activity} />}
 
-          {(project.links.length > 0 || studySlug) && (
+          {(project.links.length > 0 || studySlug || pictures) && (
             <div className="relative z-[5] flex flex-wrap gap-4 pt-1">
               {studySlug && (
                 <Link
@@ -208,6 +219,12 @@ export function ProjectCard({
                   Case study
                   <span className="sr-only"> — {project.title}</span>
                 </Link>
+              )}
+              {pictures && (
+                <PicturesButton
+                  pictures={pictures}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
+                />
               )}
               {project.links.map((link) => (
                 <a

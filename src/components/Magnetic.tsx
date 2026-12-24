@@ -43,6 +43,8 @@ export function Magnetic({
   return (
     <motion.div
       ref={ref}
+      // Otherwise the tap effect makes this wrapper a second keyboard stop
+      tabIndex={-1}
       className={className}
       style={{ x: sx, y: sy }}
       whileHover={{ scale: 1.045 }}

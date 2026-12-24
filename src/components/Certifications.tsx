@@ -35,7 +35,7 @@ export function Certifications() {
   return (
     <section
       id="certifications"
-      className="cv-section px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-28"
+      className="px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-28"
     >
       <FadeIn>
         <ParallaxDrift distance={30}>

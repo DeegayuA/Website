@@ -86,7 +86,7 @@ export function Projects({
                 aria-pressed={isActive}
                 onClick={() => setFilter(category.value)}
                 className={cn(
-                  "relative rounded-full px-4 py-2 text-sm font-semibold transition-[color,transform] active:scale-95",
+                  "relative rounded-full px-4 py-2 text-sm font-semibold transition-[color,scale] active:scale-95",
                   isActive ? "text-background" : "text-muted hover:text-foreground",
                 )}
               >
@@ -161,7 +161,7 @@ export function Projects({
               if (expanded)
                 document.getElementById("projects")?.scrollIntoView();
             }}
-            className="glass glass-lens rounded-full px-5 py-2.5 text-sm font-semibold text-foreground transition-[color,transform] active:scale-95"
+            className="glass glass-lens rounded-full px-5 py-2.5 text-sm font-semibold text-foreground transition-[color,scale] active:scale-95"
           >
             {expanded ? "Show less" : `Show all ${visible.length} projects`}
           </button>

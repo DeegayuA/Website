@@ -13,23 +13,34 @@ import { FadeIn } from "@/components/FadeIn";
 import { ContactButton } from "@/components/ContactButton";
 import { HeroFluid } from "@/components/HeroFluid";
 import { Magnetic } from "@/components/Magnetic";
+import { SeasonLine, useSeason } from "@/components/Season";
+import type { Season } from "@/data/seasons";
 
 /* ── Rotating roles line ───────────────────────────────────── */
-const ROLE_CLASS =
-  "whitespace-nowrap text-center text-xs uppercase tracking-[0.3em] text-muted sm:text-sm";
+const LINE_CLASS = {
+  en: "uppercase tracking-[0.3em]",
+  // Spaced letters would tear Sinhala and Tamil words apart
+  si: "font-[family-name:var(--font-sinhala)] text-sm sm:text-base",
+  ta: "text-sm sm:text-base",
+} as const;
 
-function RoleRotator() {
+function RoleRotator({ greeting }: { greeting: Season["greeting"] }) {
   const [i, setI] = useState(0);
   const reduced = useReducedMotion();
 
   useEffect(() => {
     if (reduced) return;
-    const id = setInterval(
-      () => setI((v) => (v + 1) % site.roles.length),
-      2500,
-    );
+    const id = setInterval(() => setI((v) => v + 1), 2500);
     return () => clearInterval(id);
   }, [reduced]);
+
+  // On a festival day a greeting follows each role, in one language at a time
+  const languages = ["en", "si", "ta"] as const;
+  const lines = site.roles.flatMap((role, n) => [
+    { text: role as string, lang: "en" as const },
+    ...(greeting ? [{ text: greeting[languages[n]], lang: languages[n] }] : []),
+  ]);
+  const line = lines[i % lines.length];
 
   /* No structural branch on `reduced` — useReducedMotion is null during SSR
      but true on the first client render, and a different tree would be a
@@ -39,18 +50,21 @@ function RoleRotator() {
     <div className="relative h-5 w-full sm:h-6">
       {/* Static list for screen readers — the rotating copy would otherwise
           re-announce itself every 2.5s via a live region */}
-      <p className="sr-only">{site.roles.join(", ")}</p>
+      <p className="sr-only">
+        {site.roles.join(", ")}. {greeting && `${greeting.en}.`}
+      </p>
       <span aria-hidden="true">
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} mode="wait">
           <motion.p
             key={i}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: "easeInOut" }}
-            className={`absolute inset-0 flex items-center justify-center ${ROLE_CLASS}`}
+            transition={{ duration: 0.35, ease: "easeInOut" }}
+            lang={line.lang}
+            className={`absolute inset-0 flex items-center justify-center whitespace-nowrap text-xs text-muted sm:text-sm ${LINE_CLASS[line.lang]}`}
           >
-            {site.roles[i]}
+            {line.text}
           </motion.p>
         </AnimatePresence>
       </span>
@@ -68,7 +82,7 @@ const NAME = {
 
 const NAME_TILT = 7; // deg — subtle 3D lean toward the pointer
 
-function NameRotator() {
+function NameRotator({ ink }: { ink: Season["ink"] | undefined }) {
   const [lang, setLang] = useState<keyof typeof NAME>("en");
   // The dual-layer name stack — HeroFluid rasterises its rows for the mask
   const headingRef = useRef<HTMLDivElement>(null);
@@ -171,7 +185,6 @@ function NameRotator() {
         rotateX: srx,
         rotateY: sry,
         transformPerspective: 1100,
-        transformStyle: "preserve-3d",
       }}
       onPointerMove={onPointerMove}
       onPointerLeave={() => {
@@ -195,13 +208,13 @@ function NameRotator() {
             l === "si"
               ? // Sinhala glyphs carry tall ascenders/descenders — much looser
                 // leading and a smaller size so the two lines never collide
-                "text-[9vw] leading-[1.45] tracking-normal sm:text-[10vw] md:text-[11vw]"
-              : "text-[13vw] uppercase leading-none tracking-tight sm:text-[14vw] md:text-[15vw]";
+                "hero-name--si leading-[1.45] tracking-normal"
+              : "hero-name uppercase leading-none tracking-tight";
           return (
             <div
               key={l}
               data-fluid-layer={l}
-              className={`hero-heading hero-3d col-start-1 row-start-1 w-full self-center text-center font-black transition-[opacity,transform] duration-[850ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${sizing} ${
+              className={`hero-heading hero-3d col-start-1 row-start-1 w-full self-center text-center font-black transition-[opacity,translate] duration-[850ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${sizing} ${
                 active
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-[0.12em]"
@@ -223,40 +236,90 @@ function NameRotator() {
       </div>
 
       {/* Fluid ink revealed through the glyphs — noth.in-style, no video */}
-      <HeroFluid headingRef={headingRef} lang={lang} />
+      <HeroFluid headingRef={headingRef} lang={lang} palette={ink} />
     </motion.div>
+  );
+}
+
+/* ── Intro sentence ────────────────────────────────────────── */
+/** The sentences share one place, so the tallest one sets the height and
+    nothing moves when they change. */
+function Intro() {
+  const [shown, setShown] = useState(0);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (reduced || navigator.webdriver) return;
+    const id = setInterval(() => {
+      // Wait while somebody rests the pointer on the text to read it
+      if (document.hidden || boxRef.current?.matches(":hover")) return;
+      setShown((v) => (v + 1) % site.intro.length);
+    }, 9000);
+    return () => clearInterval(id);
+  }, [reduced]);
+
+  return (
+    <div ref={boxRef} className="grid items-end">
+      {site.intro.map((sentence, i) => (
+        <p
+          key={sentence}
+          aria-hidden={i !== shown}
+          className={`col-start-1 row-start-1 transition-opacity duration-500 ${
+            i === shown ? "opacity-100 delay-500" : "pointer-events-none select-none opacity-0"
+          }`}
+        >
+          {sentence.split("**").map((part, n) =>
+            n % 2 ? (
+              <span key={n} className="font-medium text-foreground">
+                {part}
+              </span>
+            ) : (
+              part
+            ),
+          )}
+        </p>
+      ))}
+    </div>
   );
 }
 
 /* ── Hero ──────────────────────────────────────────────────── */
 export function Hero() {
+  const season = useSeason();
+  const aboveName = season?.mode === "stand" || season?.mode === "walk";
+
   return (
     <section
       id="home"
       aria-label="Introduction"
-      className="relative flex h-dvh flex-col overflow-x-clip"
+      /* The small viewport height stays the same when a phone hides its
+         address bar, so the name does not jump during the first scroll */
+      className="relative flex min-h-svh flex-col overflow-x-clip"
     >
+      {season && !aboveName && <SeasonLine season={season} />}
+
       {/* Heading block — h1 is SSR-visible, never opacity-animated */}
-      <div className="flex flex-1 flex-col items-center justify-center pt-20 sm:pt-24">
-        <NameRotator />
+      <div className="flex flex-1 flex-col items-center justify-center pt-[calc(5rem+var(--above-name))] sm:pt-[calc(6rem+var(--above-name))]">
+        <div className="relative w-full">
+          {season && aboveName && <SeasonLine season={season} />}
+          <NameRotator ink={season?.ink} />
+        </div>
 
         <FadeIn afterPreload delay={0.05} className="mt-4 w-full sm:mt-6">
-          <RoleRotator />
+          <RoleRotator greeting={season?.greeting} />
         </FadeIn>
       </div>
 
       {/* Bottom bar */}
       <div className="flex items-end justify-between gap-6 px-6 pb-8 md:px-10 md:pb-10">
-        <FadeIn afterPreload delay={0.15}>
-          <p className="max-w-[230px] text-[clamp(0.8rem,1.1vw,1.05rem)] font-light leading-relaxed text-muted sm:max-w-[320px] md:max-w-[380px]">
-            I lead teams that connect{" "}
-            <span className="font-medium text-foreground">
-              factory and power-plant equipment
-            </span>{" "}
-            (controllers, meters, cameras) to{" "}
-            <span className="font-medium text-foreground">AI</span> and to{" "}
-            <span className="font-medium text-foreground">screens people can trust</span>.
-          </p>
+        <FadeIn
+          afterPreload
+          delay={0.15}
+          className="max-w-[230px] text-[clamp(0.8rem,1.1vw,1.05rem)] font-light leading-relaxed text-muted sm:max-w-[320px] md:max-w-[380px]"
+        >
+          <Intro />
+          <p className="mt-3 sm:hidden">{site.availability}</p>
         </FadeIn>
 
         <FadeIn afterPreload delay={0.25} className="flex flex-col items-end gap-4">

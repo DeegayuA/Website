@@ -58,7 +58,7 @@ export function Services() {
     <section
       id="services"
       aria-labelledby="services-title"
-      className="cv-section px-5 py-20 sm:px-8 sm:py-24 md:px-10 md:py-28"
+      className="px-5 py-20 sm:px-8 sm:py-24 md:px-10 md:py-28"
     >
       <ParallaxDrift distance={30}>
         <h2
@@ -70,7 +70,8 @@ export function Services() {
         </h2>
         <p className="mx-auto mb-12 max-w-xl text-center font-light leading-relaxed text-muted sm:mb-16 sm:text-lg">
           I have a full-time role, so I take on only a few projects. These are
-          the ones I can help with most.
+          the ones I can help with most. The examples are from my job at Alta
+          Vision, where I built them with a team.
         </p>
       </ParallaxDrift>
 
@@ -119,7 +120,7 @@ export function Services() {
               ))}
             </ol>
             <div className="mt-8">
-              <ContactButton label="Start with a call" href="/#contact" />
+              <ContactButton label="Ask for a call" href="/#contact" />
             </div>
           </div>
         </FadeIn>

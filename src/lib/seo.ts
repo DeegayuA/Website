@@ -5,7 +5,7 @@ import { site } from "@/data/site";
 
 /** Date of the last real content change. Bump it when the text changes: a
     date that moves on every deploy is one search engines learn to ignore. */
-export const CONTENT_UPDATED = "2026-12-23";
+export const CONTENT_UPDATED = "2026-12-24";
 
 export const PERSON_ID = `${site.url}/#person`;
 export const WEBSITE_ID = `${site.url}/#website`;

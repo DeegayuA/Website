@@ -7,8 +7,11 @@ import { Preloader } from "@/components/Preloader";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { CustomCursor } from "@/components/CustomCursor";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { SeasonButtons } from "@/components/SeasonButtons";
 import { AuroraBackground } from "@/components/AuroraBackground";
 import { site } from "@/data/site";
+import { getHolidays } from "@/lib/holidays";
+import { seasonScript, seasonWindows } from "@/lib/season";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 import "./globals.css";
 
@@ -74,11 +77,12 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const seasons = seasonWindows(await getHolidays());
   return (
     <html
       lang="en"
@@ -93,7 +97,11 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html:
               // navigator.webdriver: crawlers/AI agents skip the veil entirely
-              'try{if(!navigator.webdriver&&!sessionStorage.getItem("dw-preloaded")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="1"}catch(e){}',
+              'try{if(!navigator.webdriver&&!sessionStorage.getItem("dw-preloaded")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="1"}catch(e){}' +
+              // No quality tier after 8 s means that the page's code never started
+              'setTimeout(function(){var d=document.documentElement.dataset;d.quality||(d.plain="1")},8000);' +
+              // Sri Lankan festival look of the day
+              seasonScript(seasons),
           }}
         />
         {/* No-JS baseline: reveal every entrance-animated element */}
@@ -117,6 +125,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          {process.env.NODE_ENV === "development" && <SeasonButtons />}
         </Providers>
       </body>
     </html>

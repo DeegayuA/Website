@@ -35,7 +35,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={social.label}
-                className="inline-flex h-10 w-10 items-center justify-center text-foreground/80 transition-[opacity,transform] duration-300 ease-out hover:-translate-y-1 hover:opacity-100"
+                className="inline-flex h-10 w-10 items-center justify-center text-foreground/80 transition-[opacity,translate] duration-300 ease-out hover:-translate-y-1 hover:opacity-100"
               >
                 <SocialIcon name={social.icon} size={18} />
               </a>

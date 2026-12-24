@@ -10,10 +10,11 @@
  * The solver is a trimmed Navier–Stokes sim after Pavel Dobryakov's
  * MIT-licensed WebGL-Fluid-Simulation. WebGL2 only — browsers without it,
  * failed shader compiles, or prefers-reduced-motion simply never see the
- * canvas and the heading renders exactly as before.
+ * canvas and the heading renders exactly as before. A device that cannot hold
+ * the frame rate gets a smaller simulation first, and then none.
  */
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useReducedMotion } from "motion/react";
 import { preloadDone } from "@/lib/preload";
 import { useQuality } from "@/lib/quality";
@@ -28,12 +29,16 @@ const SPLAT_RADIUS = 0.32;
 const SPLAT_FORCE = 4500;
 const AMBIENT_EVERY_MS = 4200;
 const MAX_DPR = 2;
+const MAX_CANVAS_WIDTH = 4096; // the largest texture every WebGL2 device can hold
 const POINTER_MARGIN = 80; // px beyond the heading that still stirs the ink
+const MIN_FRAME_MS = 12; // 120 Hz and faster screens calculate every second frame
 
 /* CTA-pill hues extended into a fuller spectrum — anchored on the site's
    accent moment (magenta/violet/ember) then sweeping through blues, teals
    and gold so long play never feels monochrome. */
-const PALETTE: Array<[number, number, number]> = [
+export type InkPalette = Array<[number, number, number]>;
+
+const PALETTE: InkPalette = [
   [0.71, 0.0, 0.66], // #B600A8 magenta
   [0.46, 0.13, 0.69], // #7621B0 violet
   [0.75, 0.3, 0.0], // #BE4C00 ember
@@ -245,6 +250,7 @@ interface FBO {
   texelSizeX: number;
   texelSizeY: number;
   attach(id: number): number;
+  free(): void;
 }
 
 interface DoubleFBO {
@@ -274,7 +280,8 @@ function createProgram(
   vert: WebGLShader,
   fragSource: string,
 ): ProgramInfo {
-  const frag = compileShader(gl, gl.FRAGMENT_SHADER, fragSource);
+  // Without this line phones may read the textures with 8 bits only
+  const frag = compileShader(gl, gl.FRAGMENT_SHADER, `precision mediump sampler2D;${fragSource}`);
   const program = gl.createProgram();
   if (!program) throw new Error("program alloc failed");
   gl.attachShader(program, vert);
@@ -308,6 +315,9 @@ function createFBO(gl: WebGL2RenderingContext, w: number, h: number): FBO {
   if (!fbo) throw new Error("framebuffer alloc failed");
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+    throw new Error("cannot draw into half-float textures");
+  }
   gl.viewport(0, 0, w, h);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
@@ -323,6 +333,10 @@ function createFBO(gl: WebGL2RenderingContext, w: number, h: number): FBO {
       gl.activeTexture(gl.TEXTURE0 + id);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       return id;
+    },
+    free() {
+      gl.deleteTexture(texture);
+      gl.deleteFramebuffer(fbo);
     },
   };
 }
@@ -360,9 +374,11 @@ function getResolution(gl: WebGL2RenderingContext, base: number) {
 export function HeroFluid({
   headingRef,
   lang,
+  palette = PALETTE,
 }: {
   headingRef: RefObject<HTMLElement | null>;
   lang: string;
+  palette?: InkPalette;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -376,7 +392,12 @@ export function HeroFluid({
      at "low" and upgrades after mount, so the sim only ever enhances in. */
   const tier = useQuality();
   const off = reduced || tier === "low";
-  const resScale = tier === "high" ? 1 : 0.7;
+  // The browser may take the drawing context away; a new canvas brings it back
+  const [canvasKey, setCanvasKey] = useState(0);
+  const paletteRef = useRef(palette);
+  useEffect(() => {
+    paletteRef.current = palette;
+  }, [palette]);
 
   /* Re-rasterise the glyph mask when the heading swaps language —
      once immediately (old glyphs) and once after the swap settles. */
@@ -410,8 +431,14 @@ export function HeroFluid({
     } catch {
       return;
     }
-    if (!gl || !gl.getExtension("EXT_color_buffer_float")) return;
+    if (
+      !gl ||
+      !(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))
+    )
+      return;
     const ctx = gl;
+    const full = tier === "high";
+    const resScale = full ? 1 : 0.7;
 
     let raf = 0;
     let disposed = false;
@@ -459,6 +486,7 @@ export function HeroFluid({
       let divergence: FBO;
       let curl: FBO;
       let pressure: DoubleFBO;
+      let buffers: FBO[] = [];
       const maskTexture = ctx.createTexture();
       if (!maskTexture) throw new Error("mask texture alloc failed");
       const maskCanvas = document.createElement("canvas");
@@ -466,11 +494,14 @@ export function HeroFluid({
       const initFramebuffers = () => {
         const simRes = getResolution(ctx, SIM_RES * resScale);
         const dyeRes = getResolution(ctx, DYE_RES * resScale);
+        buffers.forEach((b) => b.free());
         dye = createDoubleFBO(ctx, dyeRes.width, dyeRes.height);
         velocity = createDoubleFBO(ctx, simRes.width, simRes.height);
         divergence = createFBO(ctx, simRes.width, simRes.height);
         curl = createFBO(ctx, simRes.width, simRes.height);
         pressure = createDoubleFBO(ctx, simRes.width, simRes.height);
+        buffers = [dye, velocity, pressure].flatMap((d) => [d.read, d.write]);
+        buffers.push(divergence, curl);
       };
 
       /* Rasterise the live heading glyphs into the mask texture */
@@ -485,7 +516,14 @@ export function HeroFluid({
         mc.setTransform(dpr, 0, 0, dpr, 0, 0);
         mc.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
         mc.fillStyle = "#fff";
-        mc.textAlign = "center";
+
+        /* The name leans towards the pointer in 3D. Measured while it leans,
+           its rows are somewhere else on the screen and the ink would land
+           beside the letters, so take the lean away for the measurement.
+           Nothing is painted in between. */
+        const leaning = wrap.parentElement!;
+        const lean = leaning.style.transform;
+        leaning.style.transform = "none";
 
         const wrapRect = wrap.getBoundingClientRect();
         const rows = heading.querySelectorAll<HTMLElement>("[data-fluid-text]");
@@ -503,10 +541,6 @@ export function HeroFluid({
             Number.parseFloat(cs.opacity);
           if (visibility < 0.5) return;
           mc.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-          if ("letterSpacing" in mc && cs.letterSpacing !== "normal") {
-            (mc as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
-              cs.letterSpacing;
-          }
           const rect = row.getBoundingClientRect();
           const cx = rect.left - wrapRect.left + rect.width / 2;
           /* Place the alphabetic baseline where the browser puts it: half-leading
@@ -516,9 +550,19 @@ export function HeroFluid({
           const desc = metrics.fontBoundingBoxDescent ?? metrics.actualBoundingBoxDescent;
           const y =
             rect.top - wrapRect.top + (rect.height - (asc + desc)) / 2 + asc;
-          mc.fillText(text, cx, y);
+          /* Not every browser knows letter spacing on a canvas, so each letter
+             gets its own place. Sinhala has no spacing and stays in one piece,
+             because its letters join. */
+          const spacing = Number.parseFloat(cs.letterSpacing) || 0;
+          const letters = spacing ? Array.from(text) : [text];
+          const left = cx - (metrics.width + spacing * letters.length) / 2;
+          letters.forEach((letter, i) => {
+            const upTo = mc.measureText(letters.slice(0, i + 1).join("")).width;
+            mc.fillText(letter, left + upTo - mc.measureText(letter).width + spacing * i, y);
+          });
           drew = true;
         });
+        leaning.style.transform = lean;
         if (!drew) return;
 
         ctx.activeTexture(ctx.TEXTURE0);
@@ -535,10 +579,15 @@ export function HeroFluid({
       rebuildMaskRef.current = rebuildMask;
 
       const resize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+        const dpr = Math.min(
+          window.devicePixelRatio || 1,
+          full ? MAX_DPR : 1.25,
+          MAX_CANVAS_WIDTH / Math.max(1, wrap.clientWidth),
+        );
         const w = Math.max(1, Math.round(wrap.clientWidth * dpr));
         const h = Math.max(1, Math.round(wrap.clientHeight * dpr));
-        if (canvas.width === w && canvas.height === h) return;
+        // A canvas that is used again already has its size, but has no buffers yet
+        if (buffers.length && canvas.width === w && canvas.height === h) return;
         canvas.width = w;
         canvas.height = h;
         initFramebuffers();
@@ -584,7 +633,8 @@ export function HeroFluid({
       };
 
       const paletteAt = (t: number): [number, number, number] => {
-        const base = PALETTE[Math.floor(t / 900) % PALETTE.length];
+        const colours = paletteRef.current;
+        const base = colours[Math.floor(t / 900) % colours.length];
         const k = 0.7 + 0.3 * Math.abs(Math.sin(t / 1300));
         return [base[0] * k, base[1] * k, base[2] * k];
       };
@@ -653,7 +703,7 @@ export function HeroFluid({
         introId = window.setTimeout(() => {
           if (disposed || !maskReady) return;
           for (let i = 0; i < 4; i++) {
-            const c = PALETTE[i % PALETTE.length];
+            const c = paletteRef.current[i % paletteRef.current.length];
             splat(
               0.2 + Math.random() * 0.6,
               0.3 + Math.random() * 0.4,
@@ -762,18 +812,24 @@ export function HeroFluid({
         blit(null);
       };
 
-      let lastTime = performance.now();
+      /* The loop runs only while the hero can be seen */
+      let lastTime = 0;
       const loop = (now: number) => {
-        if (disposed) return;
-        const dt = Math.min((now - lastTime) / 1000, 1 / 30);
+        raf = requestAnimationFrame(loop);
+        const elapsed = now - lastTime;
+        if (elapsed < MIN_FRAME_MS || !maskReady) return;
         lastTime = now;
-        if (visible && maskReady && dt > 0) {
-          step(dt);
-          render();
-        }
+        step(Math.min(elapsed / 1000, 1 / 30));
+        render();
+      };
+      const runWhenVisible = () => {
+        cancelAnimationFrame(raf);
+        if (disposed || !visible || document.hidden) return;
+        lastTime = performance.now();
         raf = requestAnimationFrame(loop);
       };
-      raf = requestAnimationFrame(loop);
+      runWhenVisible();
+      document.addEventListener("visibilitychange", runWhenVisible);
 
       /* Observers */
       const io = new IntersectionObserver(([entry]) => {
@@ -783,6 +839,7 @@ export function HeroFluid({
         if (!visible) lastX = -1;
         // Re-entering: the mask may be stale from swaps skipped while hidden
         else if (!was) rebuildMask();
+        if (visible !== was) runWhenVisible();
       });
       io.observe(wrap);
 
@@ -798,11 +855,13 @@ export function HeroFluid({
       });
 
       const onContextLost = (e: Event) => {
-        e.preventDefault();
+        e.preventDefault(); // allows the browser to give the context back
         disposed = true;
         cancelAnimationFrame(raf);
       };
+      const onContextRestored = () => setCanvasKey((k) => k + 1);
       canvas.addEventListener("webglcontextlost", onContextLost);
+      canvas.addEventListener("webglcontextrestored", onContextRestored);
 
       return () => {
         disposed = true;
@@ -813,10 +872,14 @@ export function HeroFluid({
         window.clearTimeout(resizeTimer);
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerdown", onPointerDown);
+        document.removeEventListener("visibilitychange", runWhenVisible);
         canvas.removeEventListener("webglcontextlost", onContextLost);
+        canvas.removeEventListener("webglcontextrestored", onContextRestored);
         io.disconnect();
         ro.disconnect();
-        ctx.getExtension("WEBGL_lose_context")?.loseContext();
+        buffers.forEach((b) => b.free());
+        // Only a canvas that has left the page gives its context back for good
+        if (!canvas.isConnected) ctx.getExtension("WEBGL_lose_context")?.loseContext();
       };
     } catch {
       // Decorative layer only — any GL failure leaves the heading untouched.
@@ -824,7 +887,7 @@ export function HeroFluid({
       cancelAnimationFrame(raf);
       return;
     }
-  }, [off, resScale, headingRef]);
+  }, [off, tier, canvasKey, headingRef]);
 
   return (
     <div
@@ -832,7 +895,7 @@ export function HeroFluid({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0"
     >
-      {!off && <canvas ref={canvasRef} className="h-full w-full" />}
+      {!off && <canvas key={canvasKey} ref={canvasRef} className="h-full w-full" />}
     </div>
   );
 }

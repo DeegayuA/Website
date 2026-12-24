@@ -53,14 +53,14 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative cv-section overflow-x-clip"
+      className="relative overflow-x-clip"
     >
       <div className="px-5 py-16 sm:px-8 sm:py-20 md:px-10 md:py-24">
         {/* Heading — drifts against scroll like the other section titles */}
         <ParallaxDrift distance={34}>
           <FadeIn as="h2" className="hero-heading mb-5 text-center font-black uppercase tracking-tight leading-none">
             <span style={{ fontSize: "clamp(3rem, 12vw, 160px)" }} className="block">
-              Let&apos;s Talk
+              Get in touch
             </span>
           </FadeIn>
           <FadeIn as="p" className="mb-10 text-center font-light text-muted sm:mb-12 sm:text-lg md:mb-14">
@@ -70,7 +70,7 @@ export function Contact() {
 
         {/* Form on the left; CV + direct channels stacked on the right —
             one viewport instead of three stacked sections */}
-        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
           <FadeIn delay={0.1}>
             <form
               /* No-JS baseline: Formspree accepts plain HTML POSTs, so the
@@ -120,7 +120,7 @@ export function Contact() {
                   id="contact-topic"
                   name="reason"
                   type="text"
-                  placeholder="What's this about?"
+                  placeholder="What is it about?"
                   className={inputClasses}
                 />
               </div>
@@ -165,7 +165,7 @@ export function Contact() {
                 </button>
                 <p role="status" aria-live="polite" className="text-sm text-muted">
                   {status === "success" &&
-                    "Thanks! I'll get back to you soon."}
+                    "Thank you. I will write back soon."}
                   {status === "error" && (
                     <>
                       Something went wrong. Please{" "}
@@ -202,7 +202,7 @@ export function Contact() {
                   <span className="text-xs font-medium uppercase tracking-widest text-muted">
                     {row.label}
                   </span>
-                  <span className="min-w-0 break-words text-right text-sm font-medium transition-[opacity,transform] duration-300 ease-out group-hover:-translate-x-0.5 group-hover:opacity-70 sm:text-base">
+                  <span className="min-w-0 wrap-anywhere text-right text-sm font-medium transition-[opacity,translate] duration-300 ease-out group-hover:-translate-x-0.5 group-hover:opacity-70 sm:text-base">
                     {row.value}
                   </span>
                 </a>

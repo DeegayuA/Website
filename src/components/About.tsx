@@ -1,13 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { site, stats, socials } from "@/data/site";
-import type { RepoActivity } from "@/lib/github";
+import type { ContributionSpan } from "@/lib/github";
 import { ContributionGraph } from "@/components/ContributionGraph";
 import { CountUp } from "@/components/CountUp";
 import { FadeIn } from "@/components/FadeIn";
 import { AnimatedText } from "@/components/AnimatedText";
 import { ContactButton } from "@/components/ContactButton";
+import { ThemedImage } from "@/components/ThemedImage";
 
 const cornerTiles = [
   {
@@ -21,25 +21,25 @@ const cornerTiles = [
   },
   {
     id: "bottom-left",
-    src: "/images/conveyor-count.webp",
+    src: "/images/themed/conveyor-count.webp",
     alt: "Conveyor counting page with a count line across the belt, shown with sample data",
-    position: "bottom-[8%] left-[2%] sm:left-[10%]",
+    position: "bottom-[8%] left-[2%]",
     rotation: "rotate-3",
     delay: 0.25,
     x: -80,
   },
   {
     id: "top-right",
-    src: "/images/nn-auto-car.webp",
+    src: "/images/themed/nn-auto-car.webp",
     alt: "Driving simulator with a car sensing the edges of a road map",
-    position: "top-[4%] right-[2%] sm:right-[10%]",
+    position: "top-[4%] right-[2%]",
     rotation: "rotate-6",
     delay: 0.15,
     x: 80,
   },
   {
     id: "bottom-right",
-    src: "/images/vision-floor-map.webp",
+    src: "/images/themed/vision-floor-map.webp",
     alt: "Camera safety platform, shown with sample data",
     position: "bottom-[8%] right-[2%]",
     rotation: "-rotate-3",
@@ -51,15 +51,15 @@ const cornerTiles = [
 export function About({
   contributions,
 }: {
-  contributions?: RepoActivity | null;
+  contributions?: ContributionSpan[] | null;
 }) {
   return (
     <section
       id="about"
-      className="cv-section relative min-h-screen w-full px-5 py-20 sm:px-8 md:px-10"
+      className="relative min-h-screen w-full px-5 py-20 sm:px-8 md:px-10"
     >
-      {/* Corner decorative tiles — hidden below sm */}
-      <div className="pointer-events-none absolute inset-0 hidden sm:block">
+      {/* Pictures at the sides, only on windows with room next to the text */}
+      <div className="pointer-events-none absolute inset-0 hidden overflow-x-clip xl:block">
         {cornerTiles.map((tile) => (
           <FadeIn
             key={tile.id}
@@ -67,15 +67,12 @@ export function About({
             x={tile.x}
             className={`absolute ${tile.position}`}
           >
-            <div className={`relative h-40 w-40 overflow-hidden rounded-2xl md:h-52 md:w-52 ${tile.rotation}`}>
-              <Image
+            <div className={`relative h-52 w-52 overflow-hidden rounded-2xl ${tile.rotation}`}>
+              <ThemedImage
                 src={tile.src}
                 alt={tile.alt}
                 fill
-                // Decorative desktop-only tiles: without sizes they'd fetch
-                // ~viewport-width variants (even on phones, where the wrapper
-                // is display:none but lazy images still download)
-                sizes="(min-width: 768px) 13rem, 10rem"
+                sizes="13rem"
                 className="object-cover"
               />
             </div>
@@ -101,9 +98,9 @@ export function About({
 
         {/* Stats row with hairline separators */}
         <FadeIn delay={0.2}>
-          <div className="flex items-center justify-center gap-6 sm:gap-8 md:gap-10 divide-x divide-line">
+          <div className="flex items-center justify-center gap-2 divide-x divide-line min-[380px]:gap-6 sm:gap-8 md:gap-10">
             {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col items-center px-4 first:pl-0 last:pr-0">
+              <div key={stat.label} className="flex min-w-0 flex-col items-center pr-2 pl-0 last:pr-0 min-[380px]:px-4 min-[380px]:first:pl-0 min-[380px]:last:pr-0">
                 <p className="font-black text-[clamp(1.5rem,3vw,2.5rem)] leading-none">
                   <CountUp value={stat.value} suffix={stat.suffix} />
                 </p>
@@ -115,14 +112,11 @@ export function About({
           </div>
         </FadeIn>
 
-        {/* Year of commits across every tracked repo — live from GitHub */}
+        {/* All GitHub activity, live from GitHub */}
         {contributions && (
           <FadeIn delay={0.25} className="w-full max-w-2xl">
-            <p className="label mb-3 text-center uppercase tracking-widest text-muted">
-              A year of commits · {contributions.repo}
-            </p>
             <ContributionGraph
-              activity={contributions}
+              spans={contributions}
               githubUrl={
                 socials.find((s) => s.icon === "github")?.href ??
                 "https://github.com/DeegayuA"

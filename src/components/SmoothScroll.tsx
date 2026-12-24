@@ -14,6 +14,8 @@ export function SmoothScroll() {
     const lenis = new Lenis({ lerp: 0.115, smoothWheel: true, autoRaf: true });
 
     const onClick = (e: MouseEvent) => {
+      // With one of these keys the visitor wants a new tab or window
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       // Nav links are "/#section" so they also work from sub-pages; match
       // both forms and only intercept when the anchor targets THIS page
       const anchor = (e.target as HTMLElement).closest?.('a[href*="#"]');
@@ -32,16 +34,10 @@ export function SmoothScroll() {
       // ALSO router.push-ing the hash (double scroll fight), then ease.
       e.preventDefault();
       e.stopPropagation();
+      // Lenis leaves room for the menu by itself (scroll-padding, scroll-margin)
       lenis.scrollTo(target as HTMLElement, {
-        offset: -88,
         duration: 1.1,
         easing: (t) => 1 - Math.pow(1 - t, 4),
-        // cv-section heights are only estimated until first render, so the
-        // document can shift while easing past them — settle on the real
-        // position once the animation lands
-        onComplete: () => {
-          lenis.scrollTo(target as HTMLElement, { offset: -88, immediate: true });
-        },
       });
       // Set focus on the target and update URL
       (target as HTMLElement).tabIndex = -1;

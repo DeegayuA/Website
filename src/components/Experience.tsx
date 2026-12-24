@@ -144,7 +144,7 @@ export function Experience() {
   return (
     <section
       id="experience"
-      className="relative cv-section overflow-x-clip"
+      className="relative overflow-x-clip"
     >
       <div className="px-5 py-20 sm:px-8 sm:py-24 md:px-10 md:py-28">
         {/* Heading — drifts a touch faster than the body on scroll */}

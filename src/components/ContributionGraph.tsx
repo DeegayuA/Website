@@ -1,213 +1,238 @@
-import type { RepoActivity } from "@/lib/github";
+"use client";
+
+import { useState } from "react";
+import type { ContributionSpan } from "@/lib/github";
+import { cn } from "@/lib/utils";
 import { SocialIcon } from "./SocialIcon";
 
 /**
- * GitHub-style contribution calendar — bordered card, month labels along the
- * top, weekday rail on the left, five-level green cells, Less→More legend.
- * Pure markup; data arrives from the server (the user's real contribution
- * calendar via GraphQL).
+ * GitHub contribution calendar with a view for every year. Sundays and Sri
+ * Lankan public holidays have a border, so work on these days is easy to see.
  */
 
 const DAY_MS = 86_400_000;
 
+/* Ramp in the site's own accent, magenta into violet */
+const LEVELS = [
+  "bg-foreground/[0.08]",
+  "bg-[#B600A8]/25",
+  "bg-[#B600A8]/50",
+  "bg-[#7621B0]/75",
+  "bg-[#7621B0]",
+];
+const SUNDAY = "outline outline-1 -outline-offset-1 outline-foreground/45";
+const HOLIDAY = "outline outline-2 -outline-offset-1 outline-warn";
+
+/* UTC everywhere: the dates are plain calendar days, not moments */
+const longDate = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+});
+const shortMonth = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
+
+const number = (n: number) => n.toLocaleString("en-GB");
+const plural = (n: number, word: string) => `${number(n)} ${word}${n === 1 ? "" : "s"}`;
+
+interface Day {
+  count: number | null;
+  date: Date;
+  holiday?: string;
+}
+
 export function ContributionGraph({
-  activity,
+  spans,
   githubUrl,
 }: {
-  activity: RepoActivity;
+  spans: ContributionSpan[];
   githubUrl: string;
 }) {
-  const { dailyWeeks, weeks, totalCommits, startDate } = activity;
-  /* GitHub's calendar ends mid-week on every day but Saturday — accept a
-     partial trailing week instead of silently degrading to the weekly strip */
-  const hasDaily =
-    dailyWeeks.length > 0 &&
-    dailyWeeks.every(
-      (w, i) =>
-        w.length === 7 || (i === dailyWeeks.length - 1 && w.length > 0),
-    );
-  const grid = hasDaily ? dailyWeeks : weeks.map((t) => [t]);
+  const [shown, setShown] = useState(0);
+  const { label, start, days: counts, holidays, total } = spans[shown];
 
-  const flat = grid.flat();
-  const max = Math.max(...flat, 1);
-  const level = (count: number) => {
-    if (count <= 0) return 0;
-    const r = count / max;
-    if (r > 0.75) return 4;
-    if (r > 0.5) return 3;
-    if (r > 0.25) return 2;
-    return 1;
-  };
-  /* Ramp in the site's own accent — magenta into violet — instead of
-     default GitHub green */
-  const CELL = [
-    "bg-foreground/[0.08]",
-    "bg-[#B600A8]/25",
-    "bg-[#B600A8]/50",
-    "bg-[#7621B0]/75",
-    "bg-[#7621B0]",
+  const first = Date.parse(start);
+  const days: Day[] = counts.map((count, i) => {
+    const date = new Date(first + i * DAY_MS);
+    return { count, date, holiday: holidays[date.toISOString().slice(0, 10)] };
+  });
+
+  // Quarters of the active days, as on GitHub: one very busy day must not
+  // make all the others look pale
+  const active = days.filter((d) => d.count);
+  const sorted = active.map((d) => d.count!).sort((a, b) => a - b);
+  const steps = [0.25, 0.5, 0.75].map((q) => sorted[Math.floor(q * sorted.length)]);
+  const level = (count: number) =>
+    count === 0 ? 0 : 1 + steps.filter((s) => count > s).length;
+
+  const offset = days[0].date.getUTCDay(); // empty places before the first day
+  const weekTotals: number[] = [];
+  days.forEach((d, i) => {
+    const week = Math.floor((offset + i) / 7);
+    weekTotals[week] = (weekTotals[week] ?? 0) + (d.count ?? 0);
+  });
+
+  const stats: [number, string][] = [
+    [active.length, "active days"],
+    [active.filter((d) => d.date.getUTCDay() === 0).length, "on Sundays"],
+    [active.filter((d) => d.holiday).length, "on holidays"],
+    [Math.max(...weekTotals), "best week"],
+    [sorted.at(-1) ?? 0, "busiest day"],
   ];
 
-  const start = startDate ? new Date(startDate) : null;
-  const dateOf = (w: number, d: number) =>
-    start ? new Date(start.getTime() + (w * 7 + d) * DAY_MS) : null;
-
-  // Month label at every column where the month changes
-  const monthLabels: { week: number; label: string }[] = [];
-  if (start) {
-    let prev = -1;
-    grid.forEach((_, w) => {
-      const m = dateOf(w, 0)!.getMonth();
-      if (m !== prev) {
-        monthLabels.push({
-          week: w,
-          label: dateOf(w, 0)!.toLocaleDateString("en-US", { month: "short" }),
-        });
-        prev = m;
-      }
-    });
-    // Drop a cramped first label when the second sits within two columns
-    if (monthLabels.length > 1 && monthLabels[1].week - monthLabels[0].week < 3) {
-      monthLabels.shift();
-    }
-  }
-
-  /* Weekend-agnostic stats — streaks punish a Mon–Fri rhythm */
-  const activeDays = hasDaily ? flat.filter((c) => c > 0).length : 0;
-  const bestWeek = Math.max(
-    ...(weeks.length > 0 ? weeks : grid.map((w) => w.reduce((a, b) => a + b, 0))),
-    0,
-  );
-  const busiest = Math.max(...flat, 0);
+  // Two halves: side by side they are one calendar, on phones they stand
+  // below each other, so that the cells stay large enough to have a border
+  const half = Math.ceil(weekTotals.length / 2) * 7 - offset;
 
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-foreground/[0.02] p-5 sm:p-6">
-      {/* Headline */}
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div id="github-calendar" className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
+      <div className="mb-5 flex items-end justify-between gap-3">
         <div>
-          <p className="font-black leading-none text-[clamp(1.8rem,3.5vw,2.6rem)]">
-            {totalCommits.toLocaleString()}
+          <p className="text-[clamp(1.8rem,3.5vw,2.6rem)] font-black leading-none">
+            {number(total)}
           </p>
-          <p className="mt-1 text-xs uppercase tracking-widest text-muted">
-            contributions · last 12 months
-          </p>
+          <p className="mt-1.5 text-sm text-muted">contributions on GitHub</p>
         </div>
         <a
           href={githubUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`@${githubUrl.split("/").pop()}: see the contributions on GitHub`}
-          className="inline-flex items-center gap-2 rounded-full bg-slab px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-slab-fg transition-transform duration-300 ease-out hover:scale-[1.04] active:scale-95"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-slab px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-slab-fg transition-transform duration-300 ease-out hover:scale-[1.04] active:scale-95"
         >
           <SocialIcon name="github" size={14} />
           @{githubUrl.split("/").pop()}
         </a>
       </div>
 
-      {/* Fluid calendar — cells scale with the container, no horizontal scroll */}
-      <div className="w-full">
-        {/* Month labels */}
-        {monthLabels.length > 0 && (
-          <div aria-hidden="true" className="relative ml-8 h-4">
-            {monthLabels.map(({ week, label }, i) => (
-              <span
-                key={week}
-                className={`absolute top-0 font-mono text-[9px] uppercase text-muted ${
-                  i % 3 === 0 ? "" : "hidden sm:inline"
-                }`}
-                style={{ left: `${(week / grid.length) * 100}%` }}
-              >
-                {label}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <div className="flex items-stretch gap-[3px]">
-          {/* Weekday rail — flex-1 rows mirror the fluid cell heights */}
-          <div
-            aria-hidden="true"
-            className="mr-1 flex w-7 flex-col gap-[3px] text-right font-mono text-[9px] uppercase text-muted"
+      <div role="group" aria-label="Period" className="mb-5 flex flex-wrap gap-1.5">
+        {spans.map((span, i) => (
+          <button
+            key={span.label}
+            type="button"
+            aria-pressed={i === shown}
+            onClick={() => setShown(i)}
+            className={cn(
+              "min-h-9 rounded-full px-3 text-sm transition-colors sm:px-3.5",
+              i === shown
+                ? "bg-foreground font-medium text-background"
+                : "text-muted ring-1 ring-inset ring-line hover:text-foreground",
+            )}
           >
-            {["", "Mon", "", "Wed", "", "Fri", ""].map((d, i) => (
-              <span key={i} className="flex flex-1 items-center justify-end">
-                {d}
-              </span>
-            ))}
-          </div>
-
-          {/* Cells */}
-          <div
-            aria-hidden="true"
-            className="grid min-w-0 flex-1 gap-[2px] sm:gap-[3px]"
-            style={{
-              gridTemplateColumns: `repeat(${grid.length}, minmax(0, 1fr))`,
-            }}
-          >
-            {grid.map((week, w) => (
-              <div key={w} className="flex flex-col gap-[2px] sm:gap-[3px]">
-                {week.map((count, d) => {
-                  const date = dateOf(w, d);
-                  return (
-                    <span
-                      key={d}
-                      title={
-                        date
-                          ? `${count} contribution${count === 1 ? "" : "s"} on ${date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
-                          : `${count} contribution${count === 1 ? "" : "s"}`
-                      }
-                      className={`aspect-square w-full rounded-[2px] ${CELL[level(count)]}`}
-                    />
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
+            {span.label}
+          </button>
+        ))}
       </div>
 
-      {/* Streak stats + legend */}
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-4 border-t border-[var(--line)] pt-4">
-        <div className="flex gap-8">
-          {hasDaily && (
-            <div>
-              <p className="flex items-center gap-1.5 font-black leading-none text-xl">
-                {activeDays}
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#B600A8]" />
-              </p>
-              <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-muted">
-                active days
-              </p>
-            </div>
-          )}
-          <div>
-            <p className="font-black leading-none text-xl">{bestWeek}</p>
-            <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-muted">
-              best week
-            </p>
-          </div>
-          <div>
-            <p className="font-black leading-none text-xl">{busiest}</p>
-            <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-muted">
-              busiest {hasDaily ? "day" : "week"}
-            </p>
-          </div>
-        </div>
-
-        <span
-          aria-hidden="true"
-          className="flex items-center gap-1 font-mono text-[9px] uppercase text-muted"
-        >
-          Less
-          {CELL.map((c) => (
-            <span key={c} className={`h-[10px] w-[10px] rounded-[2px] ${c}`} />
-          ))}
-          More
-        </span>
+      <div aria-hidden="true" className="flex flex-col gap-4 sm:flex-row sm:gap-[3px]">
+        <Weeks days={days.slice(0, half)} offset={offset} level={level} />
+        <Weeks days={days.slice(half)} offset={0} level={level} second />
       </div>
       <p className="sr-only">
-        {totalCommits} contributions in the last year across {activity.repo}
+        {label}: {plural(total, "contribution")} on {plural(active.length, "day")}, {stats[1][0]} of
+        them Sundays and {stats[2][0]} of them public holidays in Sri Lanka.
       </p>
+
+      <div
+        aria-hidden="true"
+        className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted"
+      >
+        <span className="flex items-center gap-1">
+          <span className="mr-1">Less</span>
+          {LEVELS.map((c) => (
+            <span key={c} className={cn("h-2.5 w-2.5 rounded-[2px]", c)} />
+          ))}
+          <span className="ml-1">More</span>
+        </span>
+        <span className="flex items-center gap-2">
+          <span className={cn("h-3 w-3 rounded-[2px]", SUNDAY)} />
+          Sunday
+        </span>
+        <span className="flex items-center gap-2">
+          <span className={cn("h-3 w-3 rounded-[2px]", HOLIDAY)} />
+          Public holiday in Sri Lanka
+        </span>
+      </div>
+
+      <dl className="mt-5 grid grid-cols-3 gap-x-4 gap-y-5 border-t border-line pt-4 sm:grid-cols-5">
+        {stats.map(([value, name]) => (
+          <div key={name} className="flex flex-col-reverse justify-end gap-1">
+            <dt className="text-xs text-muted">{name}</dt>
+            <dd className="text-xl font-black leading-none">{number(value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function Weeks({
+  days,
+  offset,
+  level,
+  second,
+}: {
+  days: Day[];
+  offset: number;
+  level: (count: number) => number;
+  second?: boolean;
+}) {
+  const columns = Math.ceil((offset + days.length) / 7);
+  const months = days.flatMap(({ date }, i) =>
+    date.getUTCDate() === 1
+      ? [{ name: shortMonth.format(date), column: Math.floor((offset + i) / 7) }]
+      : [],
+  );
+
+  return (
+    // The first half also carries the names of the weekdays (31 px)
+    <div
+      className="flex min-w-0 gap-[3px]"
+      style={{ flex: `${columns} 1 ${second ? 0 : 31}px` }}
+    >
+      <div
+        className={cn(
+          "mr-1 grid w-6 shrink-0 grid-rows-7 gap-[2px] pt-4 text-right text-[10px] text-muted sm:gap-[3px]",
+          second && "sm:hidden",
+        )}
+      >
+        {["Sun", "", "", "Wed", "", "", "Sat"].map((name, i) => (
+          <span key={i} className="flex items-center justify-end leading-[0]">
+            {name}
+          </span>
+        ))}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="relative h-4 text-[10px] text-muted">
+          {months.map(({ name, column }) => (
+            <span
+              key={name}
+              className="absolute top-0 leading-none"
+              style={{ left: `${(column / columns) * 100}%` }}
+            >
+              {name}
+            </span>
+          ))}
+        </div>
+        <div
+          className="grid grid-flow-col grid-rows-7 gap-[2px] sm:gap-[3px]"
+          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+        >
+          {days.map(({ count, date, holiday }, i) => (
+            <span
+              key={date.getTime()}
+              title={
+                count === null
+                  ? undefined
+                  : `${plural(count, "contribution")} on ${longDate.format(date)}${holiday ? `, ${holiday}` : ""}`
+              }
+              style={i === 0 ? { gridRowStart: offset + 1 } : undefined}
+              className={cn(
+                "aspect-square rounded-[2px]",
+                count === null ? "opacity-40" : LEVELS[level(count)],
+                holiday ? HOLIDAY : date.getUTCDay() === 0 && SUNDAY,
+              )}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
