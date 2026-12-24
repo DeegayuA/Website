@@ -7,12 +7,12 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { useQuality } from "@/lib/quality";
+import { useLite, useQuality } from "@/lib/quality";
 
 /**
  * Subtle scroll parallax — the wrapped block drifts a few px against scroll
  * so section headings move at a different rate than their bodies. Pure
- * transform (compositor-only). Still under reduced motion or the low tier.
+ * transform (compositor-only). Still under reduced motion and on slow pages.
  */
 export function ParallaxDrift({
   children,
@@ -26,12 +26,13 @@ export function ParallaxDrift({
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const tier = useQuality();
+  const lite = useLite();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
   const y = useTransform(scrollYProgress, [0, 1], [distance, -distance]);
-  const still = reduced || tier === "low";
+  const still = reduced || tier === "low" || lite;
 
   return (
     <motion.div ref={ref} style={still ? undefined : { y }} className={className}>

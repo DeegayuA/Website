@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion, useMotionValue, useSpring } from "motion/react";
-import { useQuality } from "@/lib/quality";
+import { useLite, useQuality } from "@/lib/quality";
 
 /** True on mouse-driven, motion-friendly devices; false on server/touch. */
 function useFinePointer() {
@@ -27,8 +27,9 @@ function useFinePointer() {
  */
 export function CustomCursor() {
   const tier = useQuality();
+  const lite = useLite();
   // On a slow device the browser's own cursor always follows better
-  const enabled = useFinePointer() && tier !== "low";
+  const enabled = useFinePointer() && tier !== "low" && !lite;
   const [visible, setVisible] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [pressed, setPressed] = useState(false);

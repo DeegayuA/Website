@@ -11,7 +11,7 @@
  * MIT-licensed WebGL-Fluid-Simulation. WebGL2 only — browsers without it,
  * failed shader compiles, or prefers-reduced-motion simply never see the
  * canvas and the heading renders exactly as before. A device that cannot hold
- * the frame rate gets a smaller simulation first, and then none.
+ * the frame rate gets a smaller simulation and keeps it.
  */
 
 import { useEffect, useRef, useState, type RefObject } from "react";
@@ -427,6 +427,8 @@ export function HeroFluid({
         stencil: false,
         antialias: false,
         powerPreference: "low-power",
+        // Without a graphics chip the ink takes four of five frames
+        failIfMajorPerformanceCaveat: true,
       });
     } catch {
       return;

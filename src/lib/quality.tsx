@@ -24,9 +24,10 @@ import {
  *
  * The tier is a guess from the device's data. The provider then measures the
  * real frame rate. A slow page goes from "high" to "medium", and after that gets
- * <html data-lite>, which only makes the paint cheaper (no blur, no soft fields).
- * Measuring never goes down to "low": one busy moment must not take away the ink
- * in the name or the festival movement for the rest of the visit.
+ * useLite() and <html data-lite>: cheaper paint (less blur, no soft fields), the
+ * browser's own mouse pointer and no parallax. Measuring never goes down to "low":
+ * one busy moment must not take away the ink in the name or the festival movement
+ * for the rest of the visit.
  */
 export type QualityTier = "high" | "medium" | "low";
 
@@ -61,9 +62,15 @@ const SLOW_FRAME_MS = 26; // average above this means the device cannot keep up
 const MEASURED_FRAMES = 40;
 
 const QualityContext = createContext<QualityTier>("low");
+const LiteContext = createContext(false);
 
 export function useQuality(): QualityTier {
   return useContext(QualityContext);
+}
+
+/** True once "medium" was measured and is still too much for this page. */
+export function useLite(): boolean {
+  return useContext(LiteContext);
 }
 
 export function QualityProvider({ children }: { children: React.ReactNode }) {
@@ -71,7 +78,8 @@ export function QualityProvider({ children }: { children: React.ReactNode }) {
   // mismatch); upgrade after mount once we can measure the device. Heavy
   // effects therefore enhance in progressively, never block first paint.
   const [tier, setTier] = useState<QualityTier>("low");
-  // "high" was measured and turned out to be too much
+  const [lite, setLite] = useState(false);
+  // The page was measured as slow, so it never goes (back) to "high"
   const slow = useRef(false);
 
   const update = useCallback(() => {
@@ -109,16 +117,18 @@ export function QualityProvider({ children }: { children: React.ReactNode }) {
       average += (Math.min(now - last, 100) - average) / Math.min(++measured, MEASURED_FRAMES);
       last = now;
       if (measured > MEASURED_FRAMES && average > SLOW_FRAME_MS) {
+        slow.current = true;
         if (tier === "high") {
-          slow.current = true;
           update();
         } else {
+          setLite(true);
           document.documentElement.dataset.lite = "";
           window.removeEventListener("scroll", onScroll);
         }
         return;
       }
-      raf = now < until ? requestAnimationFrame(frame) : 0;
+      // A very slow page needs longer than `until` for enough frames
+      raf = now < until || measured <= MEASURED_FRAMES ? requestAnimationFrame(frame) : 0;
     };
     const measure = (ms: number) => {
       const now = performance.now();
@@ -141,5 +151,9 @@ export function QualityProvider({ children }: { children: React.ReactNode }) {
     };
   }, [tier, update]);
 
-  return <QualityContext value={tier}>{children}</QualityContext>;
+  return (
+    <QualityContext value={tier}>
+      <LiteContext value={lite}>{children}</LiteContext>
+    </QualityContext>
+  );
 }
