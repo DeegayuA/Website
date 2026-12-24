@@ -20,20 +20,20 @@ const linkClass =
 /** What happens to one change, in this order */
 const steps = [
   {
-    title: "I write it down",
-    body: "What the change must do, and the tests it has to pass.",
+    title: "We agree on the goal",
+    body: "What it must do, its limits and the tests it has to pass, all written down first.",
   },
   {
-    title: "AI writes the code",
-    body: "Small tasks, each for the cheapest AI model that can do it.",
+    title: "Built in small steps",
+    body: "Small steps are easy to check and easy to undo. AI tools write much of the code, which makes the work faster.",
   },
   {
-    title: "The evidence is checked",
-    body: "The tests run, and a second AI model reviews the change. If it is not good enough, it goes back.",
+    title: "Each step checked twice",
+    body: "Automatic tests run, then a second AI model looks for mistakes. If it is not good enough, it goes back.",
   },
   {
-    title: "A person has the last word",
-    body: "Only then does the change go in.",
+    title: "A person says yes",
+    body: "Nothing is accepted just because a tool says it is finished. I decide, and I answer for the result.",
   },
 ];
 
@@ -53,7 +53,7 @@ const claims = [
   {
     claim: "Mini PCs that keep working while I sleep",
     drawing: <NightDrawing />,
-    body: "I built a tool that sets up small Linux computers from my laptop, over a secure connection (SSH). One click installs what they need, copies the projects and keeps an AI session open for each one. Long jobs carry on when my laptop is closed.",
+    body: "Long jobs carry on when my laptop is closed. I built a tool for that: one click sets up a small Linux computer over a secure connection (SSH), installs what it needs, copies the projects and keeps an AI session running for each one.",
     link: { href: "/work/ai-dev-toolkit", label: "See the development toolkit" },
   },
   {
@@ -111,12 +111,13 @@ export function HowIWork() {
         <FadeIn className="rounded-[32px] bg-panel px-6 py-10 ring-1 ring-line sm:rounded-[48px] sm:px-10 sm:py-14 lg:px-14">
           <div className="grid gap-5 lg:grid-cols-[3fr_2fr] lg:items-end lg:gap-14">
             <h3 className="text-balance text-3xl font-bold leading-[1.1] sm:text-5xl">
-              AI does the typing. Evidence decides.
+              Built quickly. Checked twice. Decided by a person.
             </h3>
             <p className="text-pretty font-light leading-relaxed sm:text-lg">
-              AI coding agents write much of the code. Nothing goes in just
-              because a model says it is finished. This is the path a change
-              takes.
+              Software from three projects I led runs on site today: at a
+              university microgrid, at truck loading bays and at a coconut
+              exporter. This is how I take an idea to something people can
+              rely on.
             </p>
           </div>
 
@@ -134,7 +135,7 @@ export function HowIWork() {
                     <StepDrawing step={i} />
                   </div>
                   <div>
-                    <h4 className="text-xl font-medium leading-snug">{step.title}</h4>
+                    <h4 className="text-balance text-xl font-medium leading-snug">{step.title}</h4>
                     <p className="mt-1.5 text-pretty font-light leading-relaxed text-muted">{step.body}</p>
                   </div>
                 </li>

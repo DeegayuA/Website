@@ -10,11 +10,11 @@ export const CONTENT_UPDATED = "2026-12-24";
 export const PERSON_ID = `${site.url}/#person`;
 export const WEBSITE_ID = `${site.url}/#website`;
 
-export const SITE_TITLE = `${site.name} | AI + Industrial IoT Tech Lead, Sri Lanka`;
+export const SITE_TITLE = `${site.name} | AI + Industrial IoT Engineer, Sri Lanka`;
 
 /** 150 to 160 characters, so search results show it whole. */
 export const SITE_DESCRIPTION =
-  "AI and industrial IoT tech lead in Sri Lanka. I lead microgrid SCADA, AI energy management and on-premises PPE detection, and take selected freelance projects.";
+  "AI and industrial IoT engineer in Sri Lanka. I lead microgrid SCADA, AI energy management and on-premises PPE detection, and take selected freelance projects.";
 
 /** Shorten text for a meta description: whole sentences if enough of them
     fit, otherwise whole words and an ellipsis. */

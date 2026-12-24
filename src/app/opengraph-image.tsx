@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/data/site";
 
-export const alt = `${site.name}, AI + industrial IoT tech lead in Sri Lanka`;
+export const alt = `${site.name}, AI + industrial IoT engineer in Sri Lanka`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -112,7 +112,7 @@ export default async function OpenGraphImage() {
               color: "#D7E2EA",
             }}
           >
-            AI + industrial IoT tech lead
+            AI + industrial IoT engineer
           </div>
           <div style={{ display: "flex", fontSize: 24, color: "#8B98A3" }}>
             Microgrids, factories, camera AI

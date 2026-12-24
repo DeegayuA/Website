@@ -152,10 +152,10 @@ function Viewer({
         if (e.key === "ArrowRight") step(1);
         if (e.key === "ArrowLeft") step(-1);
       }}
-      className="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent p-4 text-white backdrop:bg-black/85 open:grid open:place-items-center sm:p-8"
+      className="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent p-3 text-white backdrop:bg-black/85 open:grid open:place-items-center sm:p-5"
     >
       {open && (
-        <figure className="flex max-h-full w-full max-w-7xl flex-col items-center gap-4">
+        <figure className="flex max-h-full w-full flex-col items-center gap-4">
           <ThemedImage
             key={picture.src}
             src={picture.src}
@@ -163,7 +163,11 @@ function Viewer({
             width={picture.width}
             height={picture.height}
             sizes="100vw"
-            className="max-h-[calc(100dvh-11rem)] min-h-0 w-auto max-w-full rounded-xl object-contain"
+            // As large as the screen allows, small pictures up to twice their size
+            style={{
+              width: `min(100%, ${picture.width / picture.height} * (100dvh - 9rem), ${picture.width * 2}px)`,
+            }}
+            className="h-auto min-h-0 rounded-xl object-contain"
           />
           <div className="flex w-full max-w-3xl items-center gap-3">
             {pictures.length > 1 && (
