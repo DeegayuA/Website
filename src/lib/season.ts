@@ -13,19 +13,22 @@ const AROUND: [SeasonKey, RegExp, number, number][] = [
   ["poson", /^Poson/, -3, 3], // Poson Week, like Vesak Week
   ["esala", /^Nikini/, -9, 1], // ten nights of processions in Kandy, and one last day
   ["deepavali", /^(Deepavali|Diwali)/, -2, 0],
-  // Vesak, Poson and Nikini have their own look, and so does the day after Vesak
-  ["poya", /^(?!Vesak|Poson|Nikini|Day ).*Poya/, 0, 0],
+  // Three full moon days belong to a festival, so its look stands before the moon
+  ["vesak", /^Vesak/, 0, 0],
+  ["poson", /^Poson/, 0, 0],
+  ["esala", /^Nikini/, 0, 0],
+  ["poya", /^(?!Day ).*Poya/, 0, 0], // not the day after Vesak
 ];
 
 const FIXED: [SeasonKey, string, string][] = [
-  ["new-year", "01-01", "01-03"],
   ["independence", "02-01", "02-04"],
   ["avurudu", "04-08", "04-21"], // until people set out for work again
   ["monsoon", "06-01", "06-30"],
   ["monsoon", "10-15", "11-15"],
   ["christmas", "12-01", "12-30"],
-  ["new-year", "12-31", "12-31"],
+  ["new-year", "12-31", "01-03"],
   // The main days once more. In some years a shorter festival falls on them.
+  ["new-year", "12-31", "12-31"],
   ["new-year", "01-01", "01-01"],
   ["independence", "02-04", "02-04"],
   ["avurudu", "04-13", "04-13"],
@@ -46,7 +49,8 @@ export const festivalYear = () => new Date(Date.now() + LK_OFFSET_MS + 31 * 86_4
 const lkToday = () => new Date(Date.now() + LK_OFFSET_MS).toISOString().slice(0, 10);
 
 /**
- * The festival looks of the coming year. On a day with two festivals the
+ * The festival looks of the next 400 days, so that each festival is in the list
+ * at least once. On a day with two festivals the
  * shorter one comes first, because it is the more special one: a full moon day
  * in December has the moon, the other days of December have Christmas.
  */
@@ -55,8 +59,8 @@ export function seasonWindows(
   today = lkToday(),
 ): SeasonWindow[] {
   const year = Number(today.slice(0, 4));
-  const windows: SeasonWindow[] = [year, year + 1].flatMap((y) =>
-    FIXED.map(([key, first, last]): SeasonWindow => [key, `${y}-${first}`, `${y}-${last}`]),
+  const windows: SeasonWindow[] = [year - 1, year, year + 1].flatMap((y) =>
+    FIXED.map(([key, first, last]): SeasonWindow => [key, `${y}-${first}`, `${last < first ? y + 1 : y}-${last}`]),
   );
   for (const [date, name] of Object.entries(holidays)) {
     for (const [key, pattern, before, after] of AROUND) {
@@ -66,7 +70,7 @@ export function seasonWindows(
   }
   const days = ([, first, last]: SeasonWindow) => Date.parse(last) - Date.parse(first);
   return windows
-    .filter(([, first, last]) => last >= today && first <= shift(today, 366))
+    .filter(([, first, last]) => last >= today && first <= shift(today, 400))
     .sort((a, b) => days(a) - days(b));
 }
 
@@ -77,9 +81,19 @@ declare global {
   }
 }
 
-/** The look of today, for the menu with all looks. Browser only. */
-export const todaysLook = () =>
-  window.seasonDays?.find(([, first, last]) => first <= lkToday() && lkToday() <= last)?.[0];
+/** The look of a day */
+export const lookOn = (windows: SeasonWindow[], date = lkToday()) =>
+  windows.find(([, first, last]) => first <= date && date <= last)?.[0];
+
+/** When a look comes next: all its days, until it starts again a year later */
+export function nextTimes(windows: SeasonWindow[], key: SeasonKey) {
+  const own = windows
+    .filter(([name]) => name === key)
+    // without a main day, because it lies inside its festival
+    .filter(([, first, last], _, all) => !all.some(([, f, l]) => f <= first && last <= l && f + l !== first + last))
+    .sort((a, b) => a[1].localeCompare(b[1]));
+  return own.filter(([, first]) => first < shift(own[0][1], 350));
+}
 
 /**
  * Runs before the first paint and puts today's look on <html data-season>.

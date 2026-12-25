@@ -1,56 +1,49 @@
-# Deeghayu Adhikari — Portfolio
+# Deeghayu Adhikari, portfolio
 
-Personal portfolio at [deeghayu.netlify.app](https://deeghayu.netlify.app), rebuilt with a liquid-glass design system.
+The source code of [deeghayu.netlify.app](https://deeghayu.netlify.app): my projects, how I work, my experience and my CV.
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion (Framer Motion) · next-themes · Netlify
+Built with Next.js 16, React 19, TypeScript, Tailwind CSS 4 and Motion. It runs on Netlify.
 
-## Develop
+## Run it
+
+You need Node.js 20.9 or newer.
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build
+npm run dev        # http://localhost:3000
+npm run build
 npm run lint
+npm run typecheck
+npm run test:e2e   # opens the site in a browser and uses it like a visitor
 ```
 
-## Updating content — no code required
+The commit calendars read from GitHub. For them, copy `.env.example` to `.env.local` and add a token that may only read public repositories. Without a token the site still works.
 
-All content lives in `src/data`:
+## Change the content
+
+Nearly all texts are in `src/data`.
 
 | What | Where |
 | --- | --- |
-| Name, roles, bio, contact, socials, skills, stats | [`src/data/site.ts`](src/data/site.ts) |
-| Projects (title, description, tags, links, image) | [`src/data/projects.ts`](src/data/projects.ts) |
-| Case study pages, one file for each project | [`src/data/case-studies/`](src/data/case-studies) |
-| Work experience & education | [`src/data/experience.ts`](src/data/experience.ts) |
-| Competitions & publications | [`src/data/recognition.ts`](src/data/recognition.ts) |
+| Name, roles, contact and skills | [`site.ts`](src/data/site.ts) |
+| Projects | [`projects.ts`](src/data/projects.ts) |
+| Project pages, one file each | [`case-studies/`](src/data/case-studies) |
+| Jobs and degrees | [`experience.ts`](src/data/experience.ts) |
+| Competitions and publications | [`recognition.ts`](src/data/recognition.ts) |
+| CV | [`scripts/cv/Deeghayu_Adhikari_CV.tex`](scripts/cv/Deeghayu_Adhikari_CV.tex), the two commands to build it are at its top |
+| Diagrams | [`scripts/diagrams.mjs`](scripts/diagrams.mjs) |
 
-- **Add a project:** drop a screenshot in `public/images/`, then copy any block in `projects.ts` and edit it. `featured: true` makes the card span two columns.
-- **Update the CV:** edit [`scripts/cv/Deeghayu_Adhikari_CV.tex`](scripts/cv/Deeghayu_Adhikari_CV.tex), then build it with the two commands at the top of that file. The second one refreshes the preview picture on the site.
-- **Redraw the diagrams:** edit and run `node scripts/diagrams.mjs`.
-- **Contact form:** posts to Formspree (endpoint in `src/components/Contact.tsx`).
+## Worth a look
 
-## Design system
+- **Search.** One field finds projects, chapters, jobs, certificates and contact details, and forgives typing mistakes ([`src/lib/search.ts`](src/lib/search.ts)).
+- **Festival looks.** On Sri Lankan festivals the home page changes: lanterns for Vesak, a full moon on Poya days, the flag on Independence Day. The days come from the official holidays. For a year that is not published yet they are worked out from the moon ([`src/lib/moon.ts`](src/lib/moon.ts)).
+- **Commit calendar.** Public holidays and Sundays have a border, so work on these days is easy to see.
+- **Light and dark.** The theme changes the pictures too, not only the colours.
+- **Less motion.** One button turns all animations off. The site also keeps still when the system asks for it.
+- **Search engines and AI assistants.** Structured data, a sitemap, `/llms.txt` and `/llms-full.txt` come from the same data as the pages.
 
-Theme tokens (colors, glass surfaces, aurora palette) are CSS variables at the top of [`src/app/globals.css`](src/app/globals.css) with light/dark variants. Reusable classes: `.glass`, `.glass-strong`, `.glass-sheen` (hover sweep), `.glass-button`, `.glass-lens`, `.text-shine`.
+## Publish
 
-True liquid-glass refraction: `GlassFilter` renders an SVG displacement filter and tags `<html class="lens">` on Chromium browsers, where `.glass-lens` elements bend the backdrop through them (`backdrop-filter: url(#glass-lens) …`). Safari/Firefox automatically fall back to the frosted blur.
+A push to `main` publishes the site through Netlify, with the settings in [`netlify.toml`](netlify.toml).
 
-## Built-in behavior
-
-- Awwwards-style preloader: per-letter name reveal, live percentage counter, curved-curtain exit synced to the hero entrance
-- Custom cursor: accent dot + lagging glass ring that swells over links and squeezes on press (mouse-only; native cursor kept in form fields)
-- Layered animated background: rotating conic sheen, drifting aurora blobs, masked dot grid, pointer spotlight, film grain
-- Hero parallax: floating glass orbs and tech chips drift opposite the pointer at three depths
-- Lenis inertial smooth scrolling with eased anchor navigation
-- Navbar hides while scrolling down, returns on scroll up; reading progress bar
-- Infinite skills marquee (pauses on hover)
-- Light / dark / system theme (toggle in nav, persisted locally)
-- Full `prefers-reduced-motion` support — every animation, including the preloader, marquee and smooth scroll, is disabled when requested
-- SEO: Open Graph image, JSON-LD, sitemap, robots, manifest (all generated at build)
-- For AI assistants: `/llms.txt` (summary) and `/llms-full.txt` (every case study in one file), generated from the same data as the pages
-- Accessibility: skip link, semantic landmarks, keyboard focus rings, labelled controls
-
-## Deploy
-
-Pushing to `main` deploys via Netlify using [`netlify.toml`](netlify.toml) (official Next.js runtime, image optimization included). No extra configuration needed.
+In December 2026 I cleaned the history: old versions of pictures and texts are gone, so many older commits show no change.

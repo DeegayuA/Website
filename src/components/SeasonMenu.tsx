@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { seasons, type SeasonKey } from "@/data/seasons";
-import { todaysLook } from "@/lib/season";
+import { lookOn, nextTimes } from "@/lib/season";
 import { useSeasonKey } from "@/components/Season";
 import { cn } from "@/lib/utils";
 
@@ -23,16 +23,18 @@ function show(key: SeasonKey | undefined) {
 const day = (date: string, month = true) =>
   new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: month ? "short" : undefined, timeZone: "UTC" });
 
-/** The next two times of a look, for example "15 to 21 Jun" */
+/** When a look comes next, for example "9 to 11 Mar, 16 to 18 May 2027" */
 function dates(key: SeasonKey) {
-  const own = (window.seasonDays ?? []).filter(([name]) => name === key);
-  const all = own
-    .filter((a) => !own.some((b) => b !== a && b[1] <= a[1] && a[2] <= b[2])) // a main day inside its festival
-    .sort((a, b) => a[1].localeCompare(b[1]))
-    .map(([, first, last]) =>
-      first === last ? day(first) : `${day(first, first.slice(5, 7) !== last.slice(5, 7))} to ${day(last)}`,
-    );
-  return [...new Set(all)].slice(0, 2).join(", ") || "next year"; // the fixed days are in the list twice
+  const windows = window.seasonDays ?? [];
+  return nextTimes(windows, key)
+    .map(([, first, last], i, all) => {
+      const from = first === last ? "" : `${day(first, first.slice(5, 7) !== last.slice(5, 7))} to `;
+      const look = first === last ? lookOn(windows, first) : key;
+      const festival = look && look !== key ? ` (${seasons[look].name})` : ""; // on some full moon days
+      const year = last.slice(0, 4);
+      return `${from}${day(last)}${festival}${all[i + 1]?.[2].startsWith(year) ? "" : ` ${year}`}`;
+    })
+    .join(", ");
 }
 
 /** All festival looks to try out. Five clicks on the animation button open it
@@ -67,23 +69,23 @@ export default function SeasonMenu({ onClose }: { onClose: () => void }) {
   }, []);
 
   const close = () => {
-    show(todaysLook());
+    show(lookOn(window.seasonDays ?? []));
     onClose();
   };
 
-  const button = "glass-button shrink-0 rounded-full px-3 py-1.5 text-left hover:text-accent";
+  const button = "glass-button shrink-0 rounded-full px-3 py-1.5 text-left hover:text-accent md:max-w-full";
   return createPortal(
     <section
       ref={panel}
       tabIndex={-1}
       aria-label="Festival looks"
       onKeyDown={(event) => event.key === "Escape" && close()}
-      className="fixed bottom-4 left-1/2 z-[95] w-[min(52rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-3xl bg-panel p-3 text-sm shadow-xl ring-1 ring-[var(--line)] outline-none"
+      className="fixed bottom-4 left-1/2 z-[95] w-[min(60rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-3xl bg-panel p-3 text-sm shadow-xl ring-1 ring-[var(--line)] outline-none"
     >
       <div className="flex items-center justify-between gap-3 pl-1">
         <p>
           <strong className="font-semibold">Festival looks of Sri Lanka.</strong>{" "}
-          <span className="text-muted">Each look appears on its own dates every year.</span>
+          <span className="text-muted">The dates change by themselves every year.</span>
         </p>
         <button
           type="button"

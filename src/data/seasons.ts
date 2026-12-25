@@ -157,14 +157,6 @@ export const seasons: Record<SeasonKey, Season> = {
     greeting: { en: "Happy Deepavali", si: "සුබ දීපවාලි උත්සවයක් වේවා", ta: "இனிய தீபாவளி வாழ்த்துக்கள்" },
     ink: ink("#F2A516", "#D9367C", "#C4572B", "#7C5CE0", "#F28A1C", "#A82262"),
   },
-  poya: {
-    name: "Full moon (Poya)",
-    mode: "sky",
-    things: ["full-moon"],
-    falls: ["firefly"],
-    way: "rise",
-    ink: ink("#F3E7C4", "#8FA3C8", "#D3BF8B", "#5E6E9E", "#E0A100", "#A9B8CC"),
-  },
   monsoon: {
     name: "Rainy season",
     mode: "hang",
@@ -172,5 +164,13 @@ export const seasons: Record<SeasonKey, Season> = {
     falls: ["rain"],
     way: "rain",
     ink: ink("#3B8FC4", "#7FB6D6", "#2A7080", "#5B7FA6", "#1C8FA8", "#9AB8C8"),
+  },
+  poya: {
+    name: "Full moon (Poya)",
+    mode: "sky",
+    things: ["full-moon"],
+    falls: ["firefly"],
+    way: "rise",
+    ink: ink("#F3E7C4", "#8FA3C8", "#D3BF8B", "#5E6E9E", "#E0A100", "#A9B8CC"),
   },
 };

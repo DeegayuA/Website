@@ -9,7 +9,7 @@ import { CustomCursor } from "@/components/CustomCursor";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { AuroraBackground } from "@/components/AuroraBackground";
 import { site } from "@/data/site";
-import { getHolidays } from "@/lib/holidays";
+import { getFestivals } from "@/lib/holidays";
 import { seasonScript, seasonWindows } from "@/lib/season";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 import "./globals.css";
@@ -96,7 +96,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const seasons = seasonWindows(await getHolidays());
+  const seasons = seasonWindows(await getFestivals());
   return (
     <html
       lang="en"
