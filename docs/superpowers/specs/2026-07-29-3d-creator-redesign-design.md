@@ -169,10 +169,10 @@ Heading `CAPABILITIES` `font-black uppercase text-center` `clamp(3rem, 12vw, 160
 layout: number left (`font-black`, `clamp(3rem, 10vw, 140px)`, ~0.35 opacity), name+desc right
 (name `font-medium uppercase` `clamp(1rem, 2.2vw, 2.1rem)`; desc `font-light leading-relaxed max-w-2xl` `clamp(0.85rem, 1.6vw, 1.25rem)` opacity 0.6). Staggered FadeIn `i * 0.1`.
 
-01 **Full-Stack Web** — Production platforms in Next.js, React and TypeScript — commercial SCADA dashboards, factory management systems and solar portals serving real operations daily.
+01 **Full-Stack Web** — Production platforms in Next.js, React and TypeScript — commercial SCADA dashboards, factory management systems and solar portals.
 02 **AI / ML Systems** — Machine-learning products from notebook to deployment: computer vision, NLP, forecasting and AI-assisted tooling built on TensorFlow and cloud AI services.
 03 **IoT & Embedded** — ESP32 firmware, OPC UA integrations, inverter and weather-station telemetry — hardware wired end to end into live web interfaces.
-04 **Industrial SCADA** — Multi-plant solar monitoring and mini-grid management: real-time telemetry, device control and load optimization for utility-scale energy systems.
+04 **Industrial SCADA** — Multi-plant solar monitoring and mini-grid management: real-time telemetry, device control and load optimization for energy systems.
 05 **Data Engineering** — Realtime pipelines, microservices and analytics — from Firebase realtime sync to batch-processing platforms and factory-floor data models.
 06 **Teaching & Lecturing** — Visiting lecturer in web development, mobile apps and AI — turning production experience into curriculum for the next cohort of engineers.
 
