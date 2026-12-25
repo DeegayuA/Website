@@ -43,8 +43,9 @@
 % Icons are decoration: hide them from copy and paste and from CV-reading software
 \newcommand{\icon}[1]{\makebox[5.6mm][l]{\color{accent}\BeginAccSupp{method=escape,ActualText={}}#1\EndAccSupp{}}}
 
+\newlength{\sectiongap}\setlength{\sectiongap}{3.9mm}
 % Section title, a hairline to the right margin and, if given, a note at its end
-\newcommand{\cvsection}[2][]{\par\vspace{3.9mm}%
+\newcommand{\cvsection}[2][]{\par\vspace{\sectiongap}%
   {\bfseries\color{accent}#2}\hspace{3mm}{\color{hair}\leaders\hrule height 2.7pt depth -2.1pt\hfill}\kern0pt%
   \ifx\relax#1\relax\else\hspace{3mm}{\footnotesize\color{quiet}#1}\fi\par\vspace{2mm}}
 
@@ -141,6 +142,7 @@ Computer studies, electronics and physics. GPA: 3.31/4.0. Graduated.}
 \setlength{\entrygap}{2.2mm}
 \vspace*{-6.5mm}
 \cvsection[Pictures and stories: \href{https://deeghayu.netlify.app/\#projects}{\color{accent}deeghayu.netlify.app}]{Selected projects}
+\setlength{\entrygap}{1.3mm}\setlength{\sectiongap}{3.2mm}   % ten projects and the rest have to fit on this page
 
 \entry{2025 - now}{Rajarata University Microgrid}{Tech lead, live since October 2026}{%
 Control-room software for solar, wind, battery, generator and grid, read from a Siemens PLC. Every 15 minutes an AI energy manager forecasts solar and demand for 48 hours and suggests the cheapest plan for the next six. It gives advice only.
@@ -169,6 +171,9 @@ A small neural network learns to drive on a map of 231 km of real Sri Lankan roa
 
 \entry{2026 - now}{Research: sharing power between car chargers}{Research lead, in progress}{%
 Aim: one low-cost MQTT meter tells simple OCPP chargers how much power is left.}
+
+\entry{2026 - now}{TV Home}{My own open-source project, beta}{%
+Home screen for Android TVs that also lights the wall behind the TV in the colours of the picture, one colour for each of 257 LEDs. \href{https://github.com/DeegayuA/tv-home}{\color{accent}github.com/DeegayuA/tv-home}}
 
 \entry{2023 - now}{Other work}{}{%
 LogPup (internal team tool), energy meter dashboard for homes, CCTV and networks at more than ten sites, solar plant SCADA, LifeSight and GreenWing (team projects).}
