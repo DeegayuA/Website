@@ -21,6 +21,7 @@ import { study as oversight } from "@/data/case-studies/oversight";
 import { study as logpup } from "@/data/case-studies/logpup";
 import { study as amperearcWebsite } from "@/data/case-studies/amperearc-website";
 import { study as aiDevToolkit } from "@/data/case-studies/ai-dev-toolkit";
+import { study as tvHome } from "@/data/case-studies/tv-home";
 import { study as homeServerCluster } from "@/data/case-studies/home-server-cluster";
 import { study as solarOperations } from "@/data/case-studies/solar-operations";
 import { study as projecthub } from "@/data/case-studies/projecthub";
@@ -99,6 +100,7 @@ export const caseStudies: CaseStudy[] = [
   logpup,
   amperearcWebsite,
   aiDevToolkit,
+  tvHome,
   homeServerCluster,
   solarOperations,
   projecthub,

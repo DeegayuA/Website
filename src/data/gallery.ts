@@ -203,6 +203,22 @@ export const gallery: Record<string, CaseStudyFigure[]> = {
       height: 830,
     },
   ],
+  "TV Home": [
+    {
+      src: "/images/tv-home--led-colours.webp",
+      alt: "Test colours on a TV screen, with the strength of red, green and blue below them",
+      caption: "Test colours on the screen and on the wall at the same time, to match the two.",
+      width: 1200,
+      height: 675,
+    },
+    {
+      src: "/images/tv-home--screen-saver.webp",
+      alt: "Drawn screen saver: rain on a window in front of the lights of a city at night",
+      caption: "One of the drawn screen savers. The light on the wall follows it as well.",
+      width: 960,
+      height: 540,
+    },
+  ],
   "LogPup": [
     {
       src: "/images/themed/logpup--workload.webp",

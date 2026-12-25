@@ -165,6 +165,7 @@ const alsoCalled: Record<string, string> = {
   "Queue Management for Healthcare": "hospital clinic medical",
   "Home Automation, CCTV & Networks": "wifi",
   GreenWing: "drone quadcopter agriculture farm farming embedded system microcontroller",
+  "TV Home": "ambilight ambient light bias lighting launcher smart TV Google TV LED strip WS2812B HyperHDR",
   "Home Server Cluster & AI Agents": "homelab self-hosted interests",
 };
 

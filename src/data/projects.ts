@@ -233,6 +233,19 @@ export const projects: Project[] = [
     status: "On-site work",
   },
   {
+    title: "TV Home",
+    tagline: "A calm home screen for Android TVs, and light behind the TV that follows the picture",
+    description:
+      "My first open-source project: a free home screen for Android TV and Google TV. It also controls the LED strip behind the TV, so that each of the 257 LEDs takes the colour of the picture next to it, without an extra box, a computer or a camera. It began at home, because a new TV was slow and full of advertisements. It is a beta, tested on one TV so far, and it is built on another open-source launcher, CleanYourTV.",
+    image: "/images/tv-home.webp",
+    alt: "A TV on a wall shows a turning wheel of colours, and the wall around it is lit in the same colours",
+    categories: ["software", "iot", "other"],
+    tech: ["Java", "Android TV", "WLED", "ESP32", "UDP", "GitHub Actions"],
+    links: [{ label: "Source code", href: "https://github.com/DeegayuA/tv-home" }],
+    featured: true,
+    status: "Open source, beta",
+  },
+  {
     title: "Home Server Cluster & AI Agents",
     tagline: "My hobby: servers at home, AI agents, and small things that move, sense and light up",
     description:
